@@ -6,7 +6,7 @@ Bryan Q. Nguyen's design portfolio. Read this before changing anything.
 - **One self-contained page:** `index.html` holds all the HTML, CSS and JS. Photos and two MP4s live in `images/` (named by id, e.g. `images/5c05c64f….webp`). Published with GitHub Pages from this repo.
 - **Owner:** Bryan Q. Nguyen, Stanford junior. Design major (physical design + manufacturing, sustainability), physics minor. From Georgia. bqn@stanford.edu, linkedin.com/in/bryan-q-nguyen/.
 - **Voice:** playful, lowercase, "silly but useful." Motto: "Making fun stuff is awesome." Short text, no fluff. Write project text in Bryan's first person.
-- **History:** this used to be edited as a claude.ai artifact (https://claude.ai/artifact/Lv2PsG3BGrDfC2YYD2Te6g). That copy is now out of date. **This repo is the source of truth.**
+- **Source of truth:** this repo's `index.html`. The claude.ai artifact (https://claude.ai/artifact/Lv2PsG3BGrDfC2YYD2Te6g) is Bryan's preview copy, updated from the repo. Older notes live in the "bqn portfolio: context for continuing work" doc (https://claude.ai/artifact/MVvz6WUzDTWVnkjzax6fVq).
 
 ## How to work
 - **Preview locally:** `python3 -m http.server 8000`, then open http://localhost:8000/#tree. Tell Bryan the URL so he can look in his own browser.
@@ -15,7 +15,8 @@ Bryan Q. Nguyen's design portfolio. Read this before changing anything.
 - **Big changes:** suggest ideas and ask before large structural changes. Small fixes, just do them.
 - **Screens:** desktop first, but every size must work. Check at 1440×900, 1280×800, 1024×768, 1920×1080 and a 390×844 phone.
 - **Domain:** `CNAME` holds `bryanqnguyen.com` and points the domain at GitHub Pages. Never delete or rename it.
-- **Publishing:** commit with a short message. Push when Bryan asks (or ask first). Every change is a git commit, so rolling back is just git.
+- **Showing Bryan changes:** after editing, update the preview artifact so he can see it on claude.ai. The artifact loads images from its own asset store at `/_blob/<id>`, not `images/`, so build its copy with `sed -E 's#images/([0-9a-f]{32})\.(webp|mp4|png|jpg)#/_blob/\1#g' index.html > previews/artifact/portfolio.html` and publish that file to the artifact's URL. All 213 current images are already in its store. A new image from `add_image.py` has a different name, so it also has to be uploaded to the artifact as an asset and referenced by the URL the upload returns.
+- **Committing and publishing:** don't commit after every change. Commit only when Bryan asks, with a short message, and push only when he asks. Pushing updates bryanqnguyen.com.
 - **Motion and accessibility:** respect `prefers-reduced-motion`, keep keyboard focus rings, and give every image real alt text.
 
 ## Adding content
