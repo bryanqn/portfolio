@@ -189,7 +189,9 @@ body.intro .fruit .ico svg{filter:none}
 .fruits{position:absolute; inset:0; pointer-events:none}
 .fruit{position:absolute; transform:translate(-50%,-50%); text-decoration:none; color:var(--brown); display:block; pointer-events:auto; transition:opacity .25s, filter .25s}
 .fruit:hover, .fruit:focus-visible{z-index:5}
-.fruit .ico{display:block}
+.fruit .ico{display:block; transform-origin:50% 0; transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+.fruit:hover .ico, .fruit:focus-visible .ico{transform:translateY(-3px) scale(1.07)}   /* a quick lift and grow from the stem, while the swing starts */
+@media (prefers-reduced-motion:reduce){ .fruit .ico{transition:none} }
 .fruit .ico svg{display:block; width:100%; height:100%; overflow:visible}
 .fruit .sway{transform-box:fill-box; transform-origin:50% 0%}
 .fruit .ripe-g{transform-box:fill-box; transform-origin:50% 40%; transform:scale(.22); opacity:0; transition:transform .75s cubic-bezier(.3,1.5,.5,1), opacity .35s}
@@ -587,6 +589,43 @@ figcaption{font-size:.9rem; font-weight:600; color:var(--brown-soft); margin-top
   .cs-art svg{max-width:300px; margin:0}
 }
 @media (max-width: 560px){ .pager a{max-width:100%} }
+
+/* ---- depth on the tree: the branches, leaves and fruit drift a few pixels against the cursor, fruit tilt slightly,
+   and each fruit casts a soft shadow tinted with its section color. the grass and year lines stay still. ---- */
+:root{--tx:0px; --ty:0px; --rx:0deg; --ry:0deg}
+body.pz .tree-svg .branches, body.pz .tree-svg .leaves, body.pz #fruits{transform:translate(var(--tx),var(--ty))}
+body.pz .fruit .ico svg{transform:perspective(520px) rotateX(var(--rx)) rotateY(var(--ry)); transform-origin:50% 12%}
+.fruit .fshadow{display:none} body.pz .fruit .fshadow{display:inline}   /* each fruit’s soft shadow is blurred once into an image, so scrolling never has to re-blur it */
+body.pz.intro .fruit .ico svg{filter:none}
+
+/* ---- the tree's filter: index tabs off a dark rule; the selected tab fills with its color and pulls out ---- */
+.orchard{grid-template-columns:200px minmax(0,1fr); gap:24px}
+.key{top:calc(env(safe-area-inset-top,0px) + 92px)}
+.key .hint{max-width:16ch; margin:0 0 14px; font:600 .92rem/1.3 var(--font); color:var(--brown-soft)}
+.key-bar{flex-direction:column; align-items:stretch; gap:8px; border-left:4px solid var(--brown)}
+.key-btn{gap:8px; justify-content:flex-start; padding:7px 12px 7px 11px; margin-right:18px; background:#FFFEFA; border:2.5px solid var(--outline); border-left:none; border-radius:0 12px 12px 0; box-shadow:var(--hard-sm); transition:margin .15s, background .15s, border-color .15s, box-shadow .15s}
+.key-btn.all{padding-left:14px}
+.key-btn svg{width:17px; height:17px}
+.key-btn .lbl{font:700 1rem/1.1 var(--font); color:var(--brown)}
+.key-btn .n{margin-left:auto; font:700 .82rem/1 var(--font); color:var(--brown-soft); background:rgba(62,42,12,.08); border-radius:999px; padding:3px 7px}
+.key-btn:hover{box-shadow:3px 4px 0 #4B3129}
+.key-btn:hover svg, .key-btn[aria-pressed="true"] svg{transform:none}
+.key-btn[aria-pressed="true"]{background:var(--c); border-color:var(--cd); margin-right:0}
+.key-btn[aria-pressed="true"] svg circle{stroke:#FFFBF2}
+.key-btn[aria-pressed="true"] .lbl{color:var(--ink); text-decoration:none}
+.key-btn[aria-pressed="true"] .n{color:var(--ink); background:rgba(255,251,242,.22)}
+.key-bar[data-active] .key-btn:not([aria-pressed="true"]){opacity:1; filter:none}
+@media (max-width:640px){
+  .orchard{grid-template-columns:1fr; gap:0}
+  .key{top:calc(env(safe-area-inset-top,0px) + 64px)}
+  .key .hint{max-width:none; text-align:center; font-size:.85rem; margin:0 0 8px}
+  .key-bar{flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:10px 0; border-left:none}
+  .key-btn{padding:5px 10px 5px 8px; gap:6px; margin:0 0 8px; border-left:2.5px solid var(--outline); border-top:4px solid var(--brown); border-radius:0 0 10px 10px}   /* each tab carries its piece of the rule */
+  .key-btn[aria-pressed="true"]{margin-bottom:0; border-left-color:var(--cd)}
+  .key-btn svg{width:14px; height:14px}
+  .key-btn .lbl{font-size:.9rem}
+  .key-btn .n{font-size:.74rem; padding:2px 6px}
+}
 </style>
 </head>
 <body>
@@ -610,7 +649,7 @@ figcaption{font-size:.9rem; font-weight:600; color:var(--brown-soft); margin-top
 
   <section class="wrap orchard hold" id="tree" aria-label="Project tree">
     <div class="key" role="group" aria-label="Show projects by section">
-      <p class="hint">pick a fruit to view a project, or filter here</p>
+      <p class="hint">pick a fruit to open its project</p>
       <div class="key-bar" id="keyBar"></div>
     </div>
     <div class="tree-wrap" id="treeWrap">
@@ -705,8 +744,8 @@ const CATS = {
 };
 const SPECIES = {
   "vfx":"dragonfruit", "t-shirts":"cherry", "chili-oil":"chili", "sustainability-reels":"strawberry",
-  "physics-61l":"fig", "physics-81l":"grapes", "sesur-research":"ecell", "avant-garden":"cstand",
-  "crab-rave":"automaton", "pretend-doctor":"apple", "toastworks":"avocado", "film-community":"melon", "tape-measure":"tape", "walker-bottle":"walker", "me102":"sunsetwave", "dare-2-care":"pear",
+  "physics-61l":"fig", "physics-81l":"lensnote", "sesur-research":"ecell", "avant-garden":"cstand",
+  "crab-rave":"automaton", "pretend-doctor":"apple", "toastworks":"avocado", "film-community":"melon", "tape-measure":"tape", "walker-bottle":"walker", "me102":"sunsetwave", "dare-2-care":"heartfruit",
   "rain-catchment":"tangerine", "simone":"starlie", "fruiting-body":"fruitbag",
   "designathon-2025":"lime", "walker-bottle-website":"walker", "designathon-2026":"holokiwi"
 };
@@ -794,7 +833,7 @@ const PROJECTS = [
 
   { id:"walker-bottle", title:"The Walker Bottle", category:"physical", date:"2025-04", end:"now", when:"Spring 2025 to now", role:"Independent design project",
     summary:"A water bottle you wear instead of carry: a shoe attachment with a built-in water reservoir. Now building a semi-working v2 prototype.",
-    video:{id:"1165Bm_-jPg", title:"The Walker Bottle video"},
+    video:{id:"1165Bm_-jPg", title:"The Walker Bottle video", thumb:{src:"images/e18f7b62484db9068db6b2a58cba13fe.webp", w:720, h:404, alt:"Bryan giving a thumbs up next to the Walker Bottle poster, with a caption that reads walker bottleeeeeee"}},
     sections:[
       {h:"The need", t:"The Walker Bottle started in Spring 2025 as my Visual Thinking (DESIGN 11) final project at Stanford. Carrying a water bottle everywhere is annoying, and without a bag it’s easy to misplace, even when you want to stay hydrated. So I designed one you wear instead: it attaches to the bottom of your shoes, so you’re hands-free, a little taller, and (I’d argue) a little happier. When you get thirsty, you take a sip at shoe-tying height with a straw that extends up to you. It’s intentionally playful, because my mission is to keep silly products alive and bring a little fun back into our daily lives.",
         img:[{src:"images/cffb291915cc2b3d12c1b0f328c010f1.webp", w:892, h:1200, alt:"Sketch of a person carrying a water bottle, then walking hands-free and taller in Walker Bottle shoes, then kneeling to sip from the extended straw", caption:"the walker bottle in action"}]},
@@ -1367,6 +1406,24 @@ function species(kind, c){
       [[20,-2],[20,12]].forEach(([x,y])=>{ s+=`<ellipse cx="${x+10}" cy="${y-6}" rx="5" ry="4" fill="#E4E8EE" stroke="#8D96A3" stroke-width="1.6"/>`; });
       [[-12,-21],[-2,-21]].forEach(([x,y])=>{ s+=`<ellipse cx="${x+8}" cy="${y+2}" rx="4.4" ry="2" fill="#3A1E5C"/>`; });
       return s+stem(9,-24,10,-34,3.2)+leaf(10,-32,-25,20,10); }
+    case "lensnote": {   // musical laser optics: a lens bending the red laser at its centerline to a focal point, then spreading it into a cone (a spherical wavefront), with a music note growing from the top
+      const R="#E5355A";
+      let s=shadeBody(radial(ell(25,36),40,0,8),f,d)+`<ellipse cx="0" cy="8" rx="16" ry="28" fill="${l}" opacity=".42"/>`;
+      s+=`<polygon points="-56,0 0,0 0,16 -56,16" fill="${R}" opacity=".26"/>`;   // the wide beam, parallel until the centerline
+      s+=`<polygon points="0,0 42,8 0,16" fill="${R}" opacity=".36"/><polygon points="42,8 58,-3 58,19" fill="${R}" opacity=".22"/>`;   // bent inward to the focal point, then spreading
+      s+=wire([[-56,0],[0,0],[42,8],[58,-3]],1.8,R)+wire([[-56,16],[0,16],[42,8],[58,19]],1.8,R);
+      s+=shine([[-14,-8],[-11,-20],[-5,-25],[-7,-16]]);
+      s+=`<ellipse cx="-4" cy="-28" rx="6.4" ry="4.8" transform="rotate(-22 -4 -28)" fill="#2A221E"/>`+wire([[1.6,-29.5],[1.6,-50]],3,"#2A221E")+`<path d="M 1.6 -50 q 8 3.5 8 12" fill="none" stroke="#2A221E" stroke-width="3" stroke-linecap="round"/>`;   // the note sits on the lens's rim
+      return s+leaf(3,-43,-30,16,8); }
+    case "heartfruit": {   // compassionate design: a puffy heart-shaped fruit, with the gentle buzz of an alert
+      const C=19, cy=-3, cx=14, P=[], arc=(x0,a0,a1)=>{ for(let k=0;k<=16;k++){ const t=(a0+(a1-a0)*k/16)*Math.PI/180; P.push([x0+Math.cos(t)*C, cy+Math.sin(t)*C]); } };
+      const q=(p0,c,p1)=>{ for(let k=1;k<=12;k++){ const t=k/12; P.push([0,1].map(j=>(1-t)*(1-t)*p0[j]+2*(1-t)*t*c[j]+t*t*p1[j])); } };
+      arc(-cx,150,317.4); arc(cx,222.6,390);                          // the two round lobes, meeting at the notch
+      const r30=[cx+C*Math.cos(Math.PI/6), cy+C*Math.sin(Math.PI/6)], l30=[-r30[0],r30[1]], B=[0,41];
+      q(r30,[25,27],B); q(B,[-25,27],l30);                              // full, outward-curving sides down to a soft point
+      let s=[-1,1].map(sg=>[0,1].map(j=>`<path d="M ${sg*(43+j*7)} -8 q ${sg*6} 9 0 18" fill="none" stroke="${d}" stroke-width="${3-j*.6}" stroke-linecap="round" opacity="${.7-j*.3}"/>`).join("")).join("");   // the buzz
+      s+=shadeBody(P,f,d)+shine([[-24,-8],[-21,-15],[-15,-19],[-17,-12]]);
+      return s+stem(0,-14,2,-26,3.4)+leaf(2,-23,-25,20,10); }
     case "fruitbag": {   // the fruiting body messenger bag: a brown bag overtaken by a layered orange fruiting body
       const bodyF="#B5693A", bodyD="#7A3D1A", flapF="#C67A47";
       const arc=[]; for(let k=0;k<=14;k++){ const t=k/14; arc.push([-30+60*t, -22-26*Math.sin(Math.PI*t)]); }
@@ -1411,7 +1468,7 @@ function fruitInner(p){
   if(p.logo) return `<clipPath id="clip-${p.id}"><circle r="38"/></clipPath>${sh(circ(43),c.fill,c.deep)}<image href="${p.logo}" x="-38" y="-38" width="76" height="76" clip-path="url(#clip-${p.id})" preserveAspectRatio="xMidYMid slice"/>`;
   return species(p.fruit || SPECIES[p.id] || "orange", c) + blush;
 }
-const dotSwatch = k => `<svg viewBox="-50 -50 100 100" aria-hidden="true">${shadeBody(circ(44),CATS[k].fill,CATS[k].deep,4)}${poly([[-30,-14],[-23,-28],[-9,-36],[-12,-29],[-23,-20]],"#fff",'opacity=".85"')}</svg>`;
+const dotSwatch = k => `<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="38" fill="${CATS[k].fill}" stroke="${CATS[k].deep}" stroke-width="8"/></svg>`;   /* flat section dots */
 const smallFruit = p => `<svg viewBox="-60 -64 120 120" aria-hidden="true">${fruitInner(p)}</svg>`;
 
 
@@ -1419,7 +1476,7 @@ const smallFruit = p => `<svg viewBox="-60 -64 120 120" aria-hidden="true">${fru
 const STEM={ default:[0,-38], logo:[0,-43],
   orange:[4,-47], tangerine:[2,-42], grapefruit:[0,-40], persimmon:[0,-30], kumquat:[2,-45], peach:[-2,-48], apple:[4,-44], pear:[3,-32],
   cherry:[3,-34], strawberry:[0,-27], chili:[-46,-44], banana:[-44,-27], lemon:[18,-27], lime:[0,-38], kiwi:[0,-38], starfruit:[0,-41],
-  dragonfruit:[0,-44], plum:[4,-46], grapes:[3,-42], fig:[1,-30], avocado:[2,-31], melon:[-6,-18], handbag:[0,-35], mushroom:[0,-34], fruitbag:[0,-48], automaton:[1,-32], ecell:[10,-34], sunsetwave:[2.7,-39.3], cstand:[1,-36], starlie:[1,-32], holokiwi:[0,-38], walker:[-11,-28], tape:[7,-44] };
+  dragonfruit:[0,-44], plum:[4,-46], grapes:[3,-42], fig:[1,-30], avocado:[2,-31], melon:[-6,-18], handbag:[0,-35], mushroom:[0,-34], fruitbag:[0,-48], lensnote:[1.6,-50], heartfruit:[2,-26], automaton:[1,-32], ecell:[10,-34], sunsetwave:[2.7,-39.3], cstand:[1,-36], starlie:[1,-32], holokiwi:[0,-38], walker:[-11,-28], tape:[7,-44] };
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1449,7 +1506,7 @@ function buildTree(){
   if(introOn){ introOn=false; introAnim?.cancel(); introAnim=null; clearTimeout(introTimer); document.body.classList.remove("intro"); $("#treeWrap").style.transition="none"; $("#treeWrap").style.transform=""; }
   const wrap=$("#treeWrap"), W=Math.round(wrap.clientWidth);
   if(!W) return; lastW=W;
-  const small=W<640, r=small?30:44, step=small?136:98, extra=small?44:44, top=small?56:64, n=treeItems.length;   /* desktop spacing keeps the whole tree within about two screens */
+  const small=W<640, r=small?30:44, step=small?136:114, extra=small?44:50, top=small?56:64, n=treeItems.length;   /* desktop spacing keeps the whole tree within about two screens */
   const rand=rng(11), margin=r+(small?8:14);
   const animate=!hasGrown && !reduceMotion;
 
@@ -1461,7 +1518,7 @@ function buildTree(){
       fx: margin + XS[i%XS.length]*(W-2*margin) + (rand()-.5)*(small?10:30)});
     prevYear=year(p);
   });
-  const groundY=fruits[n-1].fy+(small?170:176), H=groundY+60, span=groundY-top;
+  const groundY=fruits[n-1].fy+(small?170:186), H=groundY+60, span=groundY-top;
   const rootX=W*.43, T=[rootX, groundY+50], S=[W*.455, groundY-span*.2], S2=[W*.425, groundY-span*.09];
   const P=(fx,fy)=>[W*fx, top+span*fy];
 
@@ -1568,20 +1625,21 @@ function buildTree(){
   $("#fruits").innerHTML=fruits.map(({p,fx,fy},idx)=>{
     const c=CATS[p.category], half=small?70:95, shift=Math.max(half-fx,0)-Math.max(fx+half-W,0);
     const feat=FEATURED.includes(p.id), k=1, size=r*3.05*k;
-    const sp=p.fruit||SPECIES[p.id], pivot=["tape","automaton"].includes(sp) ? STEM[sp] : null;   /* these two swing from the top of their stem, not their bounding box */
+    const sp=p.fruit||SPECIES[p.id], pivot=({cstand:[0,-34]})[sp]||STEM[sp]||null;   /* every fruit swings from the top of its stem; avant garden from the top of its hub */
     return `<a class="fruit${feat?" feat":""}" href="#${p.id}" data-id="${p.id}" data-cat="${p.category}" data-also="${(p.also||[]).join(" ")}" data-i="${idx}" style="left:${fx}px; top:${fy}px; --shift:${shift}px; --r:${r*k}px; --cat:${c.fill}"
         aria-label="${p.isArtFruit?"art: every art piece":`${esc(p.title)}, ${yearLabel(p)}, ${esc(secLabel(p))}${feat?", featured":""}`}">
       <span class="ico" style="width:${size}px; height:${size}px; margin-top:${(-4*size/120).toFixed(1)}px"><svg viewBox="-60 -64 120 120" aria-hidden="true">
         <g class="sway"${pivot?` style="transform-box:view-box; transform-origin:${pivot[0]}px ${pivot[1]}px"`:""}>
           <g class="bud"><polygon points="${ptsStr(circ(11,0,6,20))}" fill="#8BC34A" stroke="#5E9A2A" stroke-width="2.4"/>${leaf2(1,-4,-60,14,8)}</g>
           <g class="ripe-g">
+            ${feat?"":`<image class="fshadow" x="-81" y="-82" width="168" height="168" data-shadow="${p.id}" aria-hidden="true"/>`}
             <mask id="bite-${p.id}" maskUnits="userSpaceOnUse" x="-80" y="-90" width="160" height="170"><rect x="-80" y="-90" width="160" height="170" fill="#fff"/><g class="bitemark">${poly(circ(15,24,-26,20),"#000")}${poly(circ(13,35,-11,18),"#000")}${poly(circ(12,12,-37,18),"#000")}</g></mask>
             <g mask="url(#bite-${p.id})">${fruitInner(p)}</g>
             ${[[30,-30,"14px","-18px"],[38,-20,"20px","-6px"],[22,-40,"6px","-22px"]].map(([x,y,cx,cy])=>`<polygon class="crumb" style="--cx:${cx}; --cy:${cy}" points="${x},${y} ${x+4},${y+1} ${x+2},${y+4}" fill="${c.fill}"/>`).join("")}
           </g>
         </g></svg></span>
       <span class="string"></span>
-      <span class="tag">${p.hero&&p.hero.src?`<img class="tag-img" data-src="${p.hero.src}" alt="" width="164" height="104">`:""}<b>${esc(p.title)}</b><i>${p.isArtFruit?"every art piece, inside one dragonfruit":`${yearLabel(p)}, ${esc(secLabel(p))}`}</i></span>
+      <span class="tag">${(p.hero&&p.hero.src)||(p.video&&p.video.thumb)?`<img class="tag-img" data-src="${(p.hero&&p.hero.src)?p.hero.src:p.video.thumb.src}" alt="" width="164" height="104">`:""}<b>${esc(p.title)}</b><i>${p.isArtFruit?"every art piece, inside one dragonfruit":`${yearLabel(p)}, ${esc(secLabel(p))}`}</i></span>
     </a>`;
   }).join("");
 
@@ -1593,6 +1651,7 @@ function buildTree(){
     growTimers.push(setTimeout(()=>{ g.removeAttribute("mask"); }, (+g.dataset.off+.08)*1000));
   });
   const fruitEls=[...document.querySelectorAll(".fruit")];
+  bakeShadows(fruits.map(f=>f.p));
   fruitEls.forEach(a=>{ const load=()=>{ const im=a.querySelector(".tag-img"); if(im && !im.getAttribute("src")) im.src=im.dataset.src; };   /* the preview loads on first hover or focus */
     a.addEventListener("pointerenter",load); a.addEventListener("focus",load); });
   hasGrown=true;
@@ -1608,6 +1667,23 @@ function buildTree(){
   // once everything has grown, drop the animation so it never replays when the page is shown again
   const end=Math.max(...parts.map(pt=>pt.delay+pt.dur), 3*SPD)+.6;
   clearTimeout(growDone); growDone=setTimeout(finishGrowth, end*1000);
+}
+
+/* ---------- soft fruit shadows, blurred once per fruit and cached ---------- */
+const SHADOW_TINT={physical:["#2B170B",.16], uiux:["#17210F",.16], science:["#1D1528",.16], art:["#2B1018",.16]};   /* nearly black, with just a hint of each section's color */
+const shadowCache={};
+function bakeShadows(list){
+  list.forEach(p=>{
+    const key=p.id, put=url=>{ if(url) document.querySelectorAll(`.fshadow[data-shadow="${key}"]`).forEach(im=>im.setAttribute("href",url)); };
+    if(shadowCache[key]){ shadowCache[key].then(put); return; }
+    const [tint,op]=SHADOW_TINT[p.category]||SHADOW_TINT.physical;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-84 -88 168 168" width="336" height="336"><defs><filter id="s" x="-50%" y="-50%" width="200%" height="200%"><feFlood flood-color="${tint}" flood-opacity="${op}"/><feComposite in2="SourceAlpha" operator="in"/><feGaussianBlur stdDeviation="5.6"/></filter></defs><g filter="url(#s)">${fruitInner(p)}</g></svg>`;
+    shadowCache[key]=new Promise(res=>{ const img=new Image();
+      img.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=c.height=336; c.getContext("2d").drawImage(img,0,0); res(c.toDataURL("image/png")); }catch(e){ res(null); } };
+      img.onerror=()=>res(null);
+      img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); });
+    shadowCache[key].then(put);
+  });
 }
 
 /* ---------- bite, then open; or shake the tree ---------- */
@@ -1639,19 +1715,20 @@ $("#treeWrap").addEventListener("click", e=>{
 
 /* ---------- section key ---------- */
 let active=null;
-function buildKey(){
-  const bar=$("#keyBar");
-  bar.innerHTML=`<button class="key-btn" type="button" data-cat="featured" aria-pressed="false"><svg viewBox="-50 -50 100 100" aria-hidden="true">${goldRing(40)}</svg><span class="lbl">featured</span></button>`+Object.entries(CATS).filter(([k])=>k!=="art").map(([k,c])=>`<button class="key-btn" type="button" data-cat="${k}" aria-pressed="false">${dotSwatch(k)}<span class="lbl">${esc(c.label)}</span></button>`).join("");
-  bar.insertAdjacentHTML("beforeend",`<button class="key-clear" type="button" aria-label="Show all projects">show all</button>`);
-  bar.addEventListener("click", e=>{
-    if(e.target.closest(".key-clear")){ active=null; applyFilter(); return; }
-    const b=e.target.closest(".key-btn"); if(!b) return; active=active===b.dataset.cat?null:b.dataset.cat; applyFilter(); });
+function buildKey(){   // index tabs: all, featured, then each section, with counts
+  const bar=$("#keyBar"), items=treeItems.filter(p=>!p.isArtFruit);
+  const count=k=>k==="featured" ? items.filter(p=>FEATURED.includes(p.id)).length : items.filter(p=>p.category===k||(p.also||[]).includes(k)).length;
+  const tab=(k,label,dot,c,cd,ink)=>`<button class="key-btn" type="button" data-cat="${k}" aria-pressed="false" style="--c:${c}; --cd:${cd}; --ink:${ink}">${dot}<span class="lbl">${label}</span><span class="n">${count(k)}</span></button>`;
+  bar.innerHTML=`<button class="key-btn all" type="button" data-cat="" aria-pressed="true" style="--c:var(--brown); --cd:#2B1E08; --ink:#FFF4DA"><span class="lbl">all</span><span class="n">${items.length}</span></button>`
+    +tab("featured","featured",`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="33" fill="none" stroke="var(--gold)" stroke-width="16"/></svg>`,"#F2B705","#C98F00","#3E2A0C")
+    +Object.entries(CATS).filter(([k])=>k!=="art").map(([k,c])=>tab(k,esc(c.label).toLowerCase(),dotSwatch(k),c.fill,c.deep,"#FFFBF2")).join("");
+  bar.addEventListener("click", e=>{ const b=e.target.closest(".key-btn"); if(!b) return; const k=b.dataset.cat||null; active=(k===null||active===k)?null:k; applyFilter(); });
 }
 function applyFilter(){
   const bar=$("#keyBar");
   active ? bar.setAttribute("data-active","") : bar.removeAttribute("data-active");
   const clr=bar.querySelector(".key-clear"); if(clr){ clr.tabIndex=active?0:-1; clr.setAttribute("aria-hidden",String(!active)); }
-  bar.querySelectorAll(".key-btn").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.cat===active)));
+  bar.querySelectorAll(".key-btn").forEach(b=>b.setAttribute("aria-pressed", String(active ? b.dataset.cat===active : b.dataset.cat==="")));
   document.querySelectorAll(".fruit").forEach(f=>{ const dim=!!active && (active==="featured" ? !f.classList.contains("feat") : (f.dataset.cat!==active && !f.dataset.also.split(" ").includes(active))); f.classList.toggle("dim",dim); dim?f.setAttribute("tabindex","-1"):f.removeAttribute("tabindex"); });
 }
 
@@ -1731,7 +1808,7 @@ function renderCase(p){
     <div class="wrap cs-body">
       <div class="cs-cols">
         <div class="cs-main">
-          ${p.video ? `<figure class="hero-video"><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${esc(p.video.id)}?rel=0" title="${esc(p.video.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div><figcaption><a href="https://www.youtube.com/watch?v=${esc(p.video.id)}" target="_blank" rel="noopener">watch on youtube</a></figcaption></figure>` : p.hero ? `<figure class="hero-img"><img src="${p.hero.src}"${p.hero.w?` width="${p.hero.w}" height="${p.hero.h}" style="--ar:${(p.hero.w/p.hero.h).toFixed(4)}"`:""} alt="${esc(p.hero.alt)}"></figure>` : (p.gallery||[]).length ? "" : `<div class="shot"><div><b>insert hero image here</b>a photo, render, or screen recording of “${esc(p.title)}”</div></div>`}
+          ${p.video ? `<figure class="hero-video"><div class="vid"${p.video.thumb?` data-thumb="${p.video.thumb.src}"`:""}><iframe src="https://www.youtube-nocookie.com/embed/${esc(p.video.id)}?rel=0" title="${esc(p.video.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div><figcaption><a href="https://www.youtube.com/watch?v=${esc(p.video.id)}" target="_blank" rel="noopener">watch on youtube</a></figcaption></figure>` : p.hero ? `<figure class="hero-img"><img src="${p.hero.src}"${p.hero.w?` width="${p.hero.w}" height="${p.hero.h}" style="--ar:${(p.hero.w/p.hero.h).toFixed(4)}"`:""} alt="${esc(p.hero.alt)}"></figure>` : (p.gallery||[]).length ? "" : `<div class="shot"><div><b>insert hero image here</b>a photo, render, or screen recording of “${esc(p.title)}”</div></div>`}
           ${storyHTML}
         </div>
       </div>
@@ -2067,7 +2144,8 @@ addEventListener("securitypolicyviolation", e=>{
   if(!/youtube/.test(e.blockedURI||"")) return;
   document.querySelectorAll(".hero-video .vid iframe").forEach(f=>{
     const id=(f.src.match(/embed\/([^?]+)/)||[])[1]; if(!id) return;
-    f.parentNode.innerHTML=`<a class="vid-fallback" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20" fill="#FFF4DA"/></svg></span><b>watch the video on youtube</b></a>`;
+    const th=f.parentNode.dataset.thumb, bg=th?` style="background:linear-gradient(rgba(20,16,12,.3),rgba(20,16,12,.6)),url('${th}') center/cover"`:"";   /* the video's own frame behind the card, when there is one */
+    f.parentNode.innerHTML=`<a class="vid-fallback"${bg} href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20" fill="#FFF4DA"/></svg></span><b>watch the video on youtube</b></a>`;
   });
 });
 
@@ -2413,6 +2491,34 @@ $("#mark").addEventListener("click", e=>{
 splitName(); buildSun(); buildPages(); buildKey(); buildGroups(); buildPicks(); buildSlice(); buildCrate(); route(); if(!layout && curPage==="tree") buildTree();
 let rt; window.addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(curPage==="tree" && Math.round($("#treeWrap").clientWidth)!==lastW) buildTree(); },150); });
 window.addEventListener("hashchange", route);
+</script>
+<script>
+/* the depth effect: medium strength; off for reduced motion and touch; it rests when the cursor does,
+   and eases back to still while a project window is open or another page is showing */
+(()=>{
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  document.body.classList.add("pz");
+  const root=document.documentElement.style, caseEl=document.getElementById("case"), treeEl=document.getElementById("tree");
+  let nx=0, ny=0, tx=0, ty=0, running=false, off=false, last=0, slow=0, seen=0;
+  const active=()=>caseEl.hidden && treeEl.offsetParent!==null;
+  function tick(now){
+    if(off){ running=false; return; }
+    /* if this computer can't keep up (frames much slower than usual), switch the effect off for good */
+    if(last && active()){ const dt=now-last; if(dt<500){ seen++; if(dt>34) slow++; }
+      if(seen>=45){ if(slow>seen*.4){ off=true; document.body.classList.remove("pz"); ["--tx","--ty","--rx","--ry"].forEach(k=>root.removeProperty(k)); running=false; return; } seen=0; slow=0; } }
+    last=now;
+    const gx=active()?nx:0, gy=active()?ny:0;
+    tx+=(gx-tx)*.08; ty+=(gy-ty)*.08;
+    root.setProperty("--tx",(-tx*8).toFixed(2)+"px"); root.setProperty("--ty",(-ty*6).toFixed(2)+"px");
+    root.setProperty("--ry",(tx*12).toFixed(2)+"deg"); root.setProperty("--rx",(-ty*8).toFixed(2)+"deg");
+    if(Math.abs(gx-tx)<.002 && Math.abs(gy-ty)<.002){ running=false; last=0; return; }   /* settled: stop until the cursor moves */
+    requestAnimationFrame(tick);
+  }
+  const wake=()=>{ if(!running){ running=true; requestAnimationFrame(tick); } };
+  addEventListener("pointermove",e=>{ if(e.pointerType!=="mouse" && e.pointerType!=="pen") return; nx=(e.clientX/innerWidth-.5)*2; ny=(e.clientY/innerHeight-.5)*2; wake(); },{passive:true});
+  document.addEventListener("pointerleave",()=>{ nx=0; ny=0; wake(); });
+  addEventListener("hashchange",wake);
+})();
 </script>
 </body>
 </html>
