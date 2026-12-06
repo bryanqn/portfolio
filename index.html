@@ -1406,21 +1406,25 @@ function species(kind, c){
       [[20,-2],[20,12]].forEach(([x,y])=>{ s+=`<ellipse cx="${x+10}" cy="${y-6}" rx="5" ry="4" fill="#E4E8EE" stroke="#8D96A3" stroke-width="1.6"/>`; });
       [[-12,-21],[-2,-21]].forEach(([x,y])=>{ s+=`<ellipse cx="${x+8}" cy="${y+2}" rx="4.4" ry="2" fill="#3A1E5C"/>`; });
       return s+stem(9,-24,10,-34,3.2)+leaf(10,-32,-25,20,10); }
-    case "lensnote": {   // musical laser optics: a lens bending the red laser at its centerline to a focal point, then spreading it into a cone (a spherical wavefront), with a music note growing from the top
-      const R="#E5355A";
-      let s=shadeBody(radial(ell(25,36),40,0,8),f,d)+`<ellipse cx="0" cy="8" rx="16" ry="28" fill="${l}" opacity=".42"/>`;
-      s+=`<polygon points="-56,0 0,0 0,16 -56,16" fill="${R}" opacity=".26"/>`;   // the wide beam, parallel until the centerline
-      s+=`<polygon points="0,0 42,8 0,16" fill="${R}" opacity=".36"/><polygon points="42,8 58,-3 58,19" fill="${R}" opacity=".22"/>`;   // bent inward to the focal point, then spreading
-      s+=wire([[-56,0],[0,0],[42,8],[58,-3]],1.8,R)+wire([[-56,16],[0,16],[42,8],[58,19]],1.8,R);
-      s+=shine([[-14,-8],[-11,-20],[-5,-25],[-7,-16]]);
-      s+=`<ellipse cx="-4" cy="-28" rx="6.4" ry="4.8" transform="rotate(-22 -4 -28)" fill="#2A221E"/>`+wire([[1.6,-29.5],[1.6,-50]],3,"#2A221E")+`<path d="M 1.6 -50 q 8 3.5 8 12" fill="none" stroke="#2A221E" stroke-width="3" stroke-linecap="round"/>`;   // the note sits on the lens's rim
-      return s+leaf(3,-43,-30,16,8); }
+    case "lensnote": {   // musical laser optics: a dashed red beam runs straight to the lens's middle, bends there, crosses at a focal point past the lens, and ends in a curved wavefront; a music note grows from the rim with a leaf on its tail
+      const R="#E5355A", RD="#A3173A", F=36, h=x=>8*(F-x)/F;   // F: the focal point; h: the beam's half-height as it narrows toward F
+      const band=(x0,x1)=>outlined([[x0,0],[x1,0],[x1,16],[x0,16]],R,RD,1.6);
+      let s=band(-57,-54.5)+band(-50,-45)+band(-40,-10);                              // the dashed tail, then the beam, its end hidden by the lens
+      s+=outlined([[10,8-h(10)],[F,8],[10,8+h(10)]],R,RD,1.6);                       // narrowing to the focal point, its start hidden by the lens
+      const a=Math.atan(8/F), cone=[[F,8]]; for(let k=0;k<=8;k++){ const t=-a+2*a*k/8; cone.push([F+22*Math.cos(t), 8+22*Math.sin(t)]); }
+      s+=outlined(cone,R,RD,1.6);                                                     // crossing and spreading, ending in a curved wavefront
+      s+=shadeBody(radial(ell(25,36),40,0,8),f,d)+`<ellipse cx="0" cy="8" rx="16" ry="28" fill="${l}" opacity=".42"/>`;
+      s+=poly([[-22.6,0.2],[0,0.2],[22.8,8-h(22.8)],[22.8,8+h(22.8)],[0,15.8],[-22.6,15.8]],"#F7A3B8");   // the beam seen through the glass: lighter, no outline, straight until the middle
+      s+=shine([[-16.3,-6.7],[-12.7,-14.1],[-4.8,-18.2],[-6.7,-14.8],[-12.7,-9.8]]);   // a short curved shine, like the round fruits'
+      s+=`<ellipse cx="-4" cy="-28" rx="6.4" ry="4.8" transform="rotate(-22 -4 -28)" fill="#2A221E"/>`+wire([[1.6,-29.5],[1.6,-50]],3,"#2A221E")+`<path d="M 1.6 -50 q 9 3 9.5 11.5" fill="none" stroke="#2A221E" stroke-width="3" stroke-linecap="round"/>`;   // the note sits on the lens's rim
+      return s+leaf(11,-38.5,35,17,9); }   // the leaf hangs from the note's tail
     case "heartfruit": {   // compassionate design: a puffy heart-shaped fruit, with the gentle buzz of an alert
       const C=19, cy=-3, cx=14, P=[], arc=(x0,a0,a1)=>{ for(let k=0;k<=16;k++){ const t=(a0+(a1-a0)*k/16)*Math.PI/180; P.push([x0+Math.cos(t)*C, cy+Math.sin(t)*C]); } };
-      const q=(p0,c,p1)=>{ for(let k=1;k<=12;k++){ const t=k/12; P.push([0,1].map(j=>(1-t)*(1-t)*p0[j]+2*(1-t)*t*c[j]+t*t*p1[j])); } };
-      arc(-cx,150,317.4); arc(cx,222.6,390);                          // the two round lobes, meeting at the notch
-      const r30=[cx+C*Math.cos(Math.PI/6), cy+C*Math.sin(Math.PI/6)], l30=[-r30[0],r30[1]], B=[0,41];
-      q(r30,[25,27],B); q(B,[-25,27],l30);                              // full, outward-curving sides down to a soft point
+      const cubic=(p0,c1,c2,p1)=>{ for(let k=1;k<=16;k++){ const t=k/16, u=1-t; P.push([0,1].map(j=>u*u*u*p0[j]+3*u*u*t*c1[j]+3*u*t*t*c2[j]+t*t*t*p1[j])); } };
+      const J=22*Math.PI/180, R=[cx+C*Math.cos(J), cy+C*Math.sin(J)], T=[-Math.sin(J), Math.cos(J)], B=[0,41];   // each side leaves its lobe 22° below level
+      arc(-cx,158,317.4); arc(cx,222.6,382);                          // the two round lobes, meeting at the notch
+      const c1=[R[0]+T[0]*15, R[1]+T[1]*15], c2=[13,34];              // c1 sits on the lobe's tangent, so the side carries on its curve with no bump
+      cubic(R,c1,c2,B); cubic(B,[-c2[0],c2[1]],[-c1[0],c1[1]],[-R[0],R[1]]);   // full, round sides down to a soft point
       let s=[-1,1].map(sg=>[0,1].map(j=>`<path d="M ${sg*(43+j*7)} -8 q ${sg*6} 9 0 18" fill="none" stroke="${d}" stroke-width="${3-j*.6}" stroke-linecap="round" opacity="${.7-j*.3}"/>`).join("")).join("");   // the buzz
       s+=shadeBody(P,f,d)+shine([[-24,-8],[-21,-15],[-15,-19],[-17,-12]]);
       return s+stem(0,-14,2,-26,3.4)+leaf(2,-23,-25,20,10); }

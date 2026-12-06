@@ -53,8 +53,8 @@ Projects live in the `PROJECTS` array in the page's script, one object per proje
   - Walker Bottle: logo shoe with leaves for eyes
   - Crab Rave: automaton box with a crab
   - ammonia research: the electrochemical cell
-  - Musical Laser Optics: a lens bending a wide beam at its centerline to a focal point, then a cone, with a music note growing from the rim
-  - Compassionate Design: a puffy heart with soft buzz lines
+  - Musical Laser Optics: a red beam with a dashed tail runs straight to the lens's middle (light pink and unoutlined inside the glass), bends there, crosses at a focal point past the lens, and ends in a curved wavefront. A music note grows from the rim with the leaf hanging off its tail. Short curved shine, not a long sliver.
+  - Compassionate Design: a puffy heart with soft buzz lines. Each side leaves its lobe along the lobe's own curve, so the outline has no bump at the shoulders.
   - WebPets: hologram kiwi
   - art: a dragonfruit
 - **Fruit don'ts:** no halos (Bryan dislikes them). To make a fruit stand out from the bark, fix the icon itself.
