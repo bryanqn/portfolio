@@ -187,7 +187,7 @@ body.intro .fruit .ico svg{filter:none}
   @keyframes rustle{20%{translate:4px -2px}40%{translate:-4px 1px}60%{translate:2px 0}80%{translate:-1px 1px}}
 }
 .fruits{position:absolute; inset:0; pointer-events:none}
-.fruit{position:absolute; transform:translate(-50%,-50%); text-decoration:none; color:var(--brown); display:block; pointer-events:auto; transition:opacity .25s, filter .25s}
+.fruit{position:absolute; transform:translate(-50%,-50%); text-decoration:none; color:var(--brown); display:block; pointer-events:auto; transition:opacity .25s}
 .fruit:hover, .fruit:focus-visible{z-index:5}
 .fruit .ico{display:block; transform-origin:50% 0; transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
 .fruit:hover .ico, .fruit:focus-visible .ico{transform:translateY(-3px) scale(1.07)}   /* a quick lift and grow from the stem, while the swing starts */
@@ -235,7 +235,11 @@ body.intro .fruit .ico svg{filter:none}
 .fruit.peek .tag, .fruit.peek .string{opacity:1}
 .fruit.peek{z-index:5}
 .fruit.peek .sway{animation:sway 1.2s ease-in-out 1}
-.fruit.dim{opacity:.16; filter:saturate(0); pointer-events:none}
+.fruit.dim{opacity:.16; pointer-events:none}
+/* the grey goes on the drawing itself, replacing a featured fruit's gold outline, so two filters never stack
+   (a filtered fruit inside a filtered link got drawn in the wrong place in some browsers) */
+.fruit .ico svg{transition:filter .25s}
+.fruit.dim .ico svg{filter:saturate(0)}
 .fruit.flyer{position:fixed; transform:none; z-index:100; pointer-events:none; transform-origin:0 0}
 .fruit.flyer .tag, .fruit.flyer .string{display:none}
 .cs-fruit.hide{opacity:0}
@@ -599,6 +603,15 @@ body.pz .tree-svg .branches, body.pz .tree-svg .leaves, body.pz #fruits{transfor
 body.pz .fruit .ico svg{transform:perspective(520px) rotateX(var(--rx)) rotateY(var(--ry)); transform-origin:50% 12%}
 /* each fruit’s soft shadow is blurred once into an image (so scrolling never re-blurs it) and shows with or without the depth effect */
 body.pz.intro .fruit .ico svg{filter:none}
+/* the moving-tree switch: bottom right on the tree page, desktop only; it steps aside for the footer */
+.depth-tog{position:fixed; right:18px; bottom:calc(env(safe-area-inset-bottom,0px) + 18px); z-index:20; display:inline-flex; align-items:center; gap:9px; padding:7px 12px 7px 15px; border-radius:999px; background:#FFFEFA; color:var(--brown); border:2.5px solid var(--outline); box-shadow:var(--hard); font:700 .92rem/1 var(--font); text-transform:lowercase; cursor:pointer; transition:transform .12s, box-shadow .12s, opacity .2s, translate .2s}
+.depth-tog:hover{transform:translate(2px,3px); box-shadow:var(--hard-sm)}
+.depth-tog .sw{position:relative; flex:none; width:32px; height:18px; border-radius:999px; background:#E6DCC6; border:2px solid var(--outline); transition:background .15s, border-color .15s}
+.depth-tog .sw::after{content:""; position:absolute; top:1px; left:1px; width:12px; height:12px; border-radius:50%; background:#FFFEFA; box-shadow:0 0 0 1.5px #A8946A; transition:translate .15s}
+.depth-tog[aria-checked="true"] .sw{background:#119636; border-color:#0A5E22}
+.depth-tog[aria-checked="true"] .sw::after{translate:14px 0; box-shadow:0 0 0 1.5px #0A5E22}
+.depth-tog.away{opacity:0; translate:0 10px; pointer-events:none}
+@media (prefers-reduced-motion: reduce){ .depth-tog, .depth-tog .sw, .depth-tog .sw::after{transition:none} }
 
 /* ---- the tree's filter: index tabs off a dark rule; the selected tab fills with its color and pulls out ---- */
 .orchard{grid-template-columns:200px minmax(0,1fr); gap:24px}
@@ -2557,19 +2570,40 @@ let rt; window.addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout((
 window.addEventListener("hashchange", route);
 </script>
 <script>
-/* the depth effect: medium strength; off for reduced motion and touch; it rests when the cursor does,
+/* the depth effect: medium strength, desktop only (touch never gets it). A switch in the bottom right
+   turns it on or off and remembers the choice; reduced motion starts it off. It rests when the cursor does,
    and eases back to still while a project window is open or another page is showing */
 (()=>{
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
-  document.body.classList.add("pz");
+  if(!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  let pref=null; try{ pref=localStorage.getItem("bqn-depth"); }catch(e){}
+  let on=pref ? pref==="on" : !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let chosen=pref==="on";   /* turned on by hand: the slow-computer check never overrides it */
   const root=document.documentElement.style, caseEl=document.getElementById("case"), treeEl=document.getElementById("tree");
-  let nx=0, ny=0, tx=0, ty=0, running=false, off=false, last=0, slow=0, seen=0;
+  let nx=0, ny=0, tx=0, ty=0, running=false, last=0, slow=0, seen=0, bad=0, footSeen=false;
+  let loaded=document.readyState==="complete"; addEventListener("load",()=>{ loaded=true; },{once:true});
   const active=()=>caseEl.hidden && treeEl.offsetParent!==null;
+
+  const btn=document.createElement("button");
+  btn.type="button"; btn.className="depth-tog"; btn.setAttribute("role","switch");
+  btn.innerHTML=`<span>moving tree</span><span class="sw" aria-hidden="true"></span>`;
+  document.body.appendChild(btn);
+  function set(v){
+    on=v; btn.setAttribute("aria-checked",String(v)); document.body.classList.toggle("pz",v);
+    if(!v){ ["--tx","--ty","--rx","--ry"].forEach(k=>root.removeProperty(k)); tx=ty=0; running=false; }
+  }
+  btn.addEventListener("click",()=>{ chosen=true; set(!on); try{ localStorage.setItem("bqn-depth",on?"on":"off"); }catch(e){} });
+  const place=()=>{ btn.hidden=treeEl.offsetParent===null; const away=footSeen; btn.classList.toggle("away",away); btn.inert=away; };
+  new IntersectionObserver(es=>{ footSeen=es[0].isIntersecting; place(); }).observe(document.getElementById("contact"));
+  addEventListener("hashchange",()=>{ place(); setTimeout(place,60); });
+  set(on); place();
+
   function tick(now){
-    if(off){ running=false; return; }
-    /* if this computer can't keep up (frames much slower than usual), switch the effect off for good */
-    if(last && active()){ const dt=now-last; if(dt<500){ seen++; if(dt>34) slow++; }
-      if(seen>=45){ if(slow>seen*.4){ off=true; document.body.classList.remove("pz"); ["--tx","--ty","--rx","--ry"].forEach(k=>root.removeProperty(k)); running=false; return; } seen=0; slow=0; } }
+    if(!on){ running=false; return; }
+    /* if this computer truly can't keep up (frames much slower than usual for two stretches in a row, after
+       the page and intro have loaded), switch the effect off; the switch shows it, and can turn it back on */
+    if(!chosen && loaded && last && active() && !document.body.classList.contains("intro")){
+      const dt=now-last; if(dt<500){ seen++; if(dt>36) slow++; }
+      if(seen>=45){ bad=slow>seen*.4 ? bad+1 : 0; seen=0; slow=0; if(bad>=2){ set(false); return; } } }
     last=now;
     const gx=active()?nx:0, gy=active()?ny:0;
     tx+=(gx-tx)*.08; ty+=(gy-ty)*.08;
@@ -2578,7 +2612,7 @@ window.addEventListener("hashchange", route);
     if(Math.abs(gx-tx)<.002 && Math.abs(gy-ty)<.002){ running=false; last=0; return; }   /* settled: stop until the cursor moves */
     requestAnimationFrame(tick);
   }
-  const wake=()=>{ if(!running){ running=true; requestAnimationFrame(tick); } };
+  const wake=()=>{ if(on && !running){ running=true; requestAnimationFrame(tick); } };
   addEventListener("pointermove",e=>{ if(e.pointerType!=="mouse" && e.pointerType!=="pen") return; nx=(e.clientX/innerWidth-.5)*2; ny=(e.clientY/innerHeight-.5)*2; wake(); },{passive:true});
   document.addEventListener("pointerleave",()=>{ nx=0; ny=0; wake(); });
   addEventListener("hashchange",wake);
