@@ -205,8 +205,9 @@ body.intro .fruit .ico svg{filter:none}
 @keyframes shake{15%{transform:rotate(14deg)}35%{transform:rotate(-11deg)}55%{transform:rotate(7deg)}75%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
 .fruit:focus-visible{outline:none}
 .fruit:focus-visible .ico{outline:3px solid var(--focus); outline-offset:4px; border-radius:50%}
-.fruit .bitemark{transform-box:fill-box; transform-origin:30% 70%; transform:scale(0); transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.fruit .bitemark{transform-box:view-box; transform:scale(0); transition:transform .16s cubic-bezier(.3,1.6,.5,1)}   /* each bite grows from its own mouth (transform-origin is set per fruit) */
 .fruit.bite .bitemark{transform:scale(1)}
+.fruit .fshadow{transition:opacity .16s} .fruit.bite .fshadow{opacity:0}
 .fruit .crumb{opacity:0}
 .fruit.bite .crumb{animation:crumb .45s ease-out forwards}
 @keyframes crumb{0%{opacity:1; translate:0 0} 100%{opacity:0; translate:var(--cx) var(--cy)}}
@@ -307,11 +308,12 @@ body.intro .fruit .ico svg{filter:none}
 /* about me photos: prints hanging from a little twig, one per slice. They all hang from the same stem,
    the chosen slice's print in front; picking a new slice swings its print into place. */
 .pile{position:relative; aspect-ratio:4/5; width:100%; max-width:380px; justify-self:center}
-.pile .twig{position:absolute; left:0; top:0; height:44px; overflow:visible; pointer-events:none}
-.pile .stem{position:absolute; left:50%; top:20px; width:4px; height:40px; margin-left:-2px; background:linear-gradient(90deg, var(--bark) 50%, var(--bark-dark) 50%); z-index:20; pointer-events:none}
+.pile .twig{position:absolute; left:0; top:-4px; height:56px; overflow:visible; pointer-events:none}
+.pile .stem{position:absolute; left:50%; top:20px; width:5px; height:40px; margin-left:-2.5px; background:linear-gradient(90deg, var(--bark) 50%, var(--bark-dark) 50%); z-index:20; pointer-events:none}
 .pile img{position:absolute; left:50%; top:15%; max-width:86%; max-height:80%; width:auto; height:auto; box-shadow:var(--hard); background:#fff; cursor:pointer;
   transform-origin:50% 0; transform:translateX(-50%) translate(var(--x,0px),var(--y,0px)) rotate(var(--r,0deg)); transition:transform .5s cubic-bezier(.2,.9,.3,1.05), opacity .3s}
-.pile img.top{cursor:default}
+.pile img.top{cursor:zoom-in}
+.pile img.top:focus-visible{outline:3px solid var(--focus); outline-offset:4px}
 .pile img.swing{animation:printSwing 1.15s cubic-bezier(.3,.6,.4,1)}
 @keyframes printSwing{
   0%{transform:translateX(-50%) translate(var(--x),calc(var(--y) - 18px)) rotate(calc(var(--r) + 9deg))}
@@ -590,12 +592,12 @@ figcaption{font-size:.9rem; font-weight:600; color:var(--brown-soft); margin-top
 }
 @media (max-width: 560px){ .pager a{max-width:100%} }
 
-/* ---- depth on the tree: the branches, leaves and fruit drift a few pixels against the cursor, fruit tilt slightly,
-   and each fruit casts a soft shadow tinted with its section color. the grass and year lines stay still. ---- */
+/* ---- depth on the tree: the branches, leaves and fruit drift a few pixels against the cursor, fruit tilt slightly.
+   the grass and year lines stay still. ---- */
 :root{--tx:0px; --ty:0px; --rx:0deg; --ry:0deg}
 body.pz .tree-svg .branches, body.pz .tree-svg .leaves, body.pz #fruits{transform:translate(var(--tx),var(--ty))}
 body.pz .fruit .ico svg{transform:perspective(520px) rotateX(var(--rx)) rotateY(var(--ry)); transform-origin:50% 12%}
-.fruit .fshadow{display:none} body.pz .fruit .fshadow{display:inline}   /* each fruit’s soft shadow is blurred once into an image, so scrolling never has to re-blur it */
+/* each fruit’s soft shadow is blurred once into an image (so scrolling never re-blurs it) and shows with or without the depth effect */
 body.pz.intro .fruit .ico svg{filter:none}
 
 /* ---- the tree's filter: index tabs off a dark rule; the selected tab fills with its color and pulls out ---- */
@@ -833,21 +835,20 @@ const PROJECTS = [
     ] },
 
   { id:"walker-bottle", title:"The Walker Bottle", category:"physical", date:"2025-04", end:"now", when:"Spring 2025 to now", role:"Independent design project",
-    summary:"A water bottle you wear instead of carry: a shoe attachment with a built-in water reservoir. Now building a semi-working v2 prototype.",
+    summary:"A water bottle you wear instead of carry: a shoe attachment with a built-in water reservoir. The v1 video went viral, with 8.7M views on Instagram, and I’m now building a semi-working v2.",
     video:{id:"1165Bm_-jPg", title:"The Walker Bottle video", thumb:{src:"images/e18f7b62484db9068db6b2a58cba13fe.webp", w:720, h:404, alt:"Bryan giving a thumbs up next to the Walker Bottle poster, with a caption that reads walker bottleeeeeee"}},
     sections:[
       {h:"The need", t:"The Walker Bottle started in Spring 2025 as my Visual Thinking (DESIGN 11) final project at Stanford. Carrying a water bottle everywhere is annoying, and without a bag it’s easy to misplace, even when you want to stay hydrated. So I designed one you wear instead: it attaches to the bottom of your shoes, so you’re hands-free, a little taller, and (I’d argue) a little happier. When you get thirsty, you take a sip at shoe-tying height with a straw that extends up to you. It’s intentionally playful, because my mission is to keep silly products alive and bring a little fun back into our daily lives.",
         img:[{src:"images/cffb291915cc2b3d12c1b0f328c010f1.webp", w:892, h:1200, alt:"Sketch of a person carrying a water bottle, then walking hands-free and taller in Walker Bottle shoes, then kneeling to sip from the extended straw", caption:"the walker bottle in action"}]},
-      {h:"Where it is now", t:["Looks-like prototype v1 (June 2025): a foam core model on a real sneaker, built for my Visual Thinking final. Everything on this page below is from that first round.","Semi-working prototype v2 (in progress): I’m building it now with a $2,500 grant from the d.school’s Turbocharge Prototyping Fund, turning the v1 concepts into something that actually holds water."]},
-      {h:"The concept", t:["Each unit is meant to hold up to 32 fluid ounces, so a pair carries 64 ounces: a full day’s water.","A water compartment sits under the shoe, with a straw and silicone cap running up the side.","Internal baffles, inspired by the ones oil freight trucks use, keep the water from sloshing while you walk.","It also adds about three inches of height."],
-        img:[{src:"images/6968213cc742733d774ee7443d6abad4.webp", w:868, h:1200, alt:"Early concept sketches of the water-holding shoe: the water compartment, a silicone straw cap, anti-slosh baffles, and where to refill", caption:"early concept sketch: the water compartment, baffles, and where to refill"}]},
-      {h:"Straw concept (v1)", t:"For v1, I planned a five-layer telescoping metal straw. A silicone cover caps the top and is tethered so it doesn’t get lost, and a small ridge stops the smallest segment from sliding all the way down, which leaves the tip easy to grab and keeps the cover from slipping off.",
-        img:[{src:"images/2ba8fb45fbc7125de0f068a03251130e.webp", w:870, h:1200, alt:"Sketch of the five-layer telescoping metal straw with a tethered silicone cover", caption:"straw mechanics for v1"}]},
-      {h:"Refilling and cleaning (v1)", t:"The v1 plan for refilling: take the shoe off, use hand grips on the base to push in and pull it apart, then refill and clean the reservoir. The straw detaches so it can be cleaned too.",
-        img:[{src:"images/eb63972957a44cefeac0892c422a1eb7.webp", w:879, h:1200, alt:"Sketches showing how the base comes apart with hand grips for refilling, and the detachable straw", caption:"refill and clean concept"}]},
-      {h:"Looks-like prototype v1", t:"I built v1 from foam core, with a hole for refilling and a pipe cleaner inside a straw to demonstrate how the straw retracts. Then I hot-glued it to a real sneaker, trimmed the sole for a more natural shape, and used paper to stand in for the silicone cover. That prototype is the one in the video.",
-        img:[{src:"images/be8ea92fb3ec330aac6bf125a374d2b1.webp", w:900, h:1193, alt:"Sketches of the foam core prototype and the pipe cleaner straw demonstration", caption:"planning the foam core prototype"},
+      {h:"Where it is now", t:["Looks-like prototype v1 (June 2025): a foam core model on a real sneaker, built for my Visual Thinking final. Its video went viral, with 8.7M views on Instagram and 1.1M on TikTok. Everything on this page below is from that first round.","Semi-working prototype v2 (in progress): I’m building it now with a $2,500 grant from the d.school’s Turbocharge Prototyping Fund, turning the v1 concepts into something that actually holds water."]},
+      {h:"The concept", t:["Each unit is meant to hold up to 32 fluid ounces, so a pair carries 64 ounces: a full day’s water.","A water compartment sits under the shoe, with a straw and silicone cap running up the side.","Internal baffles, inspired by the ones oil freight trucks use, keep the water from sloshing while you walk.","It also adds about three inches of height.","The straw: a five-layer telescoping metal straw. A silicone cover caps the top and is tethered so it doesn’t get lost, and a small ridge stops the smallest segment from sliding all the way down, which leaves the tip easy to grab and keeps the cover from slipping off.","Refilling and cleaning: take the shoe off, use hand grips on the base to push in and pull it apart, then refill and clean the reservoir. The straw detaches so it can be cleaned too."],
+        img:[{src:"images/6968213cc742733d774ee7443d6abad4.webp", w:868, h:1200, alt:"Early concept sketches of the water-holding shoe: the water compartment, a silicone straw cap, anti-slosh baffles, and where to refill", caption:"early concept sketch: the water compartment, baffles, and where to refill"},
+             {src:"images/2ba8fb45fbc7125de0f068a03251130e.webp", w:870, h:1200, alt:"Sketch of the five-layer telescoping metal straw with a tethered silicone cover", caption:"straw mechanics"},
+             {src:"images/eb63972957a44cefeac0892c422a1eb7.webp", w:879, h:1200, alt:"Sketches showing how the base comes apart with hand grips for refilling, and the detachable straw", caption:"refill and clean concept"},
+             {src:"images/be8ea92fb3ec330aac6bf125a374d2b1.webp", w:900, h:1193, alt:"Sketches of the foam core prototype and the pipe cleaner straw demonstration", caption:"planning the foam core prototype"},
              {src:"images/1921b97daca3301882c1e10ac99d04fe.webp", w:893, h:1200, alt:"Sketches of prototype additions: hot glue to attach the shoe, a trimmed sole, and a paper straw cover", caption:"prototype additions"}]},
+      {h:"Looks-like prototype v1", t:"I built v1 from foam core, with a hole for refilling and a pipe cleaner inside a straw to demonstrate how the straw retracts. Then I hot-glued it to a real sneaker, trimmed the sole for a more natural shape, and used paper to stand in for the silicone cover. That prototype is the one in the video.",
+        img:[{src:"images/5b76dc82c6cb4120a030e48413a9242b.webp", w:1328, h:1220, alt:"The finished v1 prototype on a round table: a cream and orange sneaker sitting on a white foam core base signed Bryan N, with a straw running up the back of the heel and a dark strip across the toe, next to a cream water bottle with a leather handle", caption:"looks-like prototype v1, on a real sneaker"}]},
       {h:"Testing", stats:[{n:8697345, show:"8.7M", label:"instagram views on the v1 video"},{n:6427442, show:"6.4M", label:"accounts reached"},{n:1088408, show:"1.1M", label:"tiktok views"},{n:700000, show:"700K", label:"instagram likes"}], statsNote:"as of november 2026", t:["I posted the v1 video to TikTok in June 2025, then to Instagram Reels that December.","On Instagram, as of November 2026: 8,697,345 views, 6,427,442 accounts reached, 700K likes, 102K shares, 35.3K saves, and 3,963 new follows, with an average watch time of 37 seconds.","On TikTok: 1,088,408 views and 145,000 likes.","Most viewers on both platforms are 13 to 24, and most are women (74% on Instagram, 79% on TikTok). That response is the reason I’m developing it into a real product."]},
       {h:"What people said", t:["Cleaning: the most common concern. Lots of people asked how you’d keep it hygienic and clean it.", "The straw: some people thought drinking from a straw at shoe height was too silly.", "The absurdity: many others loved it for exactly that reason."]},
       {h:"Semi-working prototype v2", t:"In progress now, funded by a $2,500 grant from the d.school’s Turbocharge Prototyping Fund. V2 is my attempt at a version that actually works: the reservoir slides off the slipper, so you can drink from it on its own. A detachable reservoir also answers the two biggest themes from the comments: it’s easier to clean, and you don’t have to drink at shoe height. I’m building the housing from layers of foam around a slide sandal, with a soft flask as the reservoir.",
@@ -1057,7 +1058,7 @@ const PROJECTS = [
         img:[{src:"images/546f0139cc49bb43d8aa939e3b0d46b7.webp", w:1700, h:1208, alt:"Pen sketches exploring a star-base drawstring bag", caption:"first concept sketches"},
              {src:"images/1513823bc765082b0ee2c6a5bcb6b7aa.webp", w:1700, h:1222, alt:"Pen sketches of star shapes and drawstring bag variations", caption:"refining the star base"}]},
       {h:"The tech pack", cols:2, t:["A star-shaped base, 17 × 12.57 cm, that’s stiff so the bag holds its shape, with five silver feet at the points.","A 21 cm tall body with a 6 cm leather band wrapped around the base.","10 silver eyelets around the opening, a 60 cm leather drawstring, and a round silver drawstring toggle.","Four exterior D-rings, two interior D-rings, a fabric strap up to 140 cm long, and a 14 cm leather-embedded chain."],
-        img:[{src:"images/8979e3eca09f5402c0b38043203c5138.webp", w:2500, h:1768, alt:"Tech pack page with dimensioned front, side, and back views of the bag", caption:"front, side, and back views (tap to enlarge)"},
+        img:[{src:"images/8979e3eca09f5402c0b38043203c5138.webp", w:2500, h:1768, alt:"Tech pack page with dimensioned front, side, and back views of the bag", caption:"front, side, and back views"},
              {src:"images/d515d7f0adfad23aaa967d14b02cc62c.webp", w:2500, h:1768, alt:"Tech pack page with top and bottom views, eyelet sizes, and the base leather strip", caption:"top and bottom views, eyelets, and base band"},
              {src:"images/97dd8cd9c50f24d0dbef64157444ebe7.webp", w:2500, h:1768, alt:"Tech pack page with eyelet spacing for the back and front halves", caption:"eyelet spacing for the back and front halves"},
              {src:"images/1766b8f7bc88b85dc357e92871b9e420.webp", w:2500, h:1768, alt:"Tech pack page showing interior D-rings, the fabric strap, and the chain", caption:"hardware: D-rings, strap, and chain"}]},
@@ -1630,7 +1631,7 @@ function buildTree(){
   $("#fruits").innerHTML=fruits.map(({p,fx,fy},idx)=>{
     const c=CATS[p.category], half=small?70:95, shift=Math.max(half-fx,0)-Math.max(fx+half-W,0);
     const feat=FEATURED.includes(p.id), k=1, size=r*3.05*k;
-    const sp=p.fruit||SPECIES[p.id], pivot=({cstand:[0,-34]})[sp]||STEM[sp]||null;   /* every fruit swings from the top of its stem; avant garden from the top of its hub */
+    const sp=p.fruit||SPECIES[p.id], inner=fruitInner(p), b0=BITE0, pivot=({cstand:[0,-34]})[sp]||STEM[sp]||null;   /* every fruit swings from the top of its stem; avant garden from the top of its hub */
     return `<a class="fruit${feat?" feat":""}" href="#${p.id}" data-id="${p.id}" data-cat="${p.category}" data-also="${(p.also||[]).join(" ")}" data-i="${idx}" style="left:${fx}px; top:${fy}px; --shift:${shift}px; --r:${r*k}px; --cat:${c.fill}"
         aria-label="${p.isArtFruit?"art: every art piece":`${esc(p.title)}, ${yearLabel(p)}, ${esc(secLabel(p))}${feat?", featured":""}`}">
       <span class="ico" style="width:${size}px; height:${size}px; margin-top:${(-4*size/120).toFixed(1)}px"><svg viewBox="-60 -64 120 120" aria-hidden="true">
@@ -1638,9 +1639,9 @@ function buildTree(){
           <g class="bud"><polygon points="${ptsStr(circ(11,0,6,20))}" fill="#8BC34A" stroke="#5E9A2A" stroke-width="2.4"/>${leaf2(1,-4,-60,14,8)}</g>
           <g class="ripe-g">
             ${feat?"":`<image class="fshadow" x="-81" y="-82" width="168" height="168" data-shadow="${p.id}" aria-hidden="true"/>`}
-            <mask id="bite-${p.id}" maskUnits="userSpaceOnUse" x="-80" y="-90" width="160" height="170"><rect x="-80" y="-90" width="160" height="170" fill="#fff"/><g class="bitemark">${poly(circ(15,24,-26,20),"#000")}${poly(circ(13,35,-11,18),"#000")}${poly(circ(12,12,-37,18),"#000")}</g></mask>
-            <g mask="url(#bite-${p.id})">${fruitInner(p)}</g>
-            ${[[30,-30,"14px","-18px"],[38,-20,"20px","-6px"],[22,-40,"6px","-22px"]].map(([x,y,cx,cy])=>`<polygon class="crumb" style="--cx:${cx}; --cy:${cy}" points="${x},${y} ${x+4},${y+1} ${x+2},${y+4}" fill="${c.fill}"/>`).join("")}
+            <mask id="bite-${p.id}" maskUnits="userSpaceOnUse" x="-90" y="-95" width="180" height="190"><rect x="-90" y="-95" width="180" height="190" fill="#fff"/><g class="bitemark" style="${biteOrigin(b0)}">${biteShape(b0,"#000")}</g></mask>
+            <g mask="url(#bite-${p.id})">${inner}</g>
+            <g class="crumbs">${biteCrumbs(b0,c.fill)}</g>
           </g>
         </g></svg></span>
       <span class="string"></span>
@@ -1657,6 +1658,7 @@ function buildTree(){
   });
   const fruitEls=[...document.querySelectorAll(".fruit")];
   bakeShadows(fruits.map(f=>f.p));
+  fitBites(fruits.map(f=>f.p));
   fruitEls.forEach(a=>{ const load=()=>{ const im=a.querySelector(".tag-img"); if(im && !im.getAttribute("src")) im.src=im.dataset.src; };   /* the preview loads on first hover or focus */
     a.addEventListener("pointerenter",load); a.addEventListener("focus",load); });
   hasGrown=true;
@@ -1689,6 +1691,59 @@ function bakeShadows(list){
       img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); });
     shadowCache[key].then(put);
   });
+}
+
+/* ---------- the bite: a wide mouth with three bulky, rounded scallops along its inner edge, placed on each
+   fruit's own edge so it always takes a real bite out of the body. E is a point on the outline, n points outward from it,
+   and the mouth reaches D into the fruit (the scallops a little further).
+   The fruit's soft shadow fades out while it's bitten (cutting it would leave a hard hole in the haze). */
+const BITE0={E:[27,-25], n:[.707,-.707], D:11};
+function biteMouth(b){ return [b.E[0]+b.n[0]*(19-b.D), b.E[1]+b.n[1]*(19-b.D)]; }
+const biteOrigin=b=>{ const M=biteMouth(b); return `transform-origin:${M[0].toFixed(1)}px ${M[1].toFixed(1)}px`; };
+function biteCircles(b){ const M=biteMouth(b), a0=Math.atan2(-b.n[1],-b.n[0]);
+  return [[...M,19], ...[-.75,0,.75].map(o=>[M[0]+18*Math.cos(a0+o), M[1]+18*Math.sin(a0+o), 9])]; }
+const biteShape=(b, fill)=>biteCircles(b).map(([x,y,r])=>poly(circ(r,x,y,r>10?32:18),fill)).join("");
+function biteCrumbs(b, fill){
+  const t=[-b.n[1],b.n[0]];
+  return [[-7,14],[2,20],[9,11]].map(([side,fly])=>{ const x=b.E[0]+t[0]*side+b.n[0]*3, y=b.E[1]+t[1]*side+b.n[1]*3;
+    return `<polygon class="crumb" style="--cx:${(b.n[0]*fly+t[0]*side*.6).toFixed(0)}px; --cy:${(b.n[1]*fly+t[1]*side*.6).toFixed(0)}px" points="${x.toFixed(1)},${y.toFixed(1)} ${(x+4).toFixed(1)},${(y+1).toFixed(1)} ${(x+2).toFixed(1)},${(y+4).toFixed(1)}" fill="${fill}"/>`; }).join("");
+}
+const biteCache={};
+function findBite(p){   // draw the fruit once, find its solid body (thin wires and leaves don't count), and walk out to its edge
+  return new Promise(res=>{ const img=new Image(), S=2, N=240;
+    img.onload=()=>{ try{
+      const cv=document.createElement("canvas"); cv.width=cv.height=N; const g=cv.getContext("2d"); g.drawImage(img,0,0); const A=g.getImageData(0,0,N,N).data;
+      const op=(x,y)=>{ const j=Math.round((x+60)*S), i=Math.round((y+64)*S); return j>=0&&j<N&&i>=0&&i<N&&A[(i*N+j)*4+3]>128; };
+      const solid=(x,y)=>{ if(!op(x,y)) return false; for(let k=0;k<12;k++){ const t=k*Math.PI/6; if(!op(x+6*Math.cos(t),y+6*Math.sin(t))) return false; } return true; };
+      let sx=0, sy=0, n=0; const pts=[]; for(let y=-60;y<=54;y+=3) for(let x=-57;x<=57;x+=3) if(solid(x,y)){ sx+=x; sy+=y; n++; pts.push([x,y]); }
+      if(!n) return res(null);
+      let C=[sx/n, sy/n]; if(!solid(...C)) C=pts.reduce((a,q)=>Math.hypot(q[0]-C[0],q[1]-C[1])<Math.hypot(a[0]-C[0],a[1]-C[1])?q:a);
+      /* how much of a bite at edge point E (facing u) lands on the fruit: about half, like the bite on the bag */
+      const frac=(E,u)=>{ const cs=biteCircles({E,n:u,D:11}); let hit=0, all=0;
+        for(let y=-64;y<56;y+=1.5) for(let x=-60;x<60;x+=1.5) if(cs.some(([cx,cy,rr])=>(x-cx)**2+(y-cy)**2<rr*rr)){ all++; if(op(x,y)) hit++; }
+        return all?hit/all:0; };
+      /* up and to the right, but low enough to miss the stem and leaf */
+      for(const deg of [-25,-35,-15,-45,-5,-55,5]){ const u=[Math.cos(deg*Math.PI/180), Math.sin(deg*Math.PI/180)];
+        let r=0; while(r<80 && solid(C[0]+u[0]*r, C[1]+u[1]*r)) r+=.5;
+        let e=r; while(e<r+10 && op(C[0]+u[0]*e, C[1]+u[1]*e)) e+=.5;
+        if(e>=r+10) continue;   // still inside after the body ended: a leaf or stem is in the way, so try another direction
+        let best=null, bd=9;
+        for(let d=e-24; d<=e+12; d+=1){ const E=[C[0]+u[0]*d, C[1]+u[1]*d], f=Math.abs(frac(E,u)-.48); if(f<bd){ bd=f; best=E; } }
+        return res({E:best, n:u, D:11});
+      }
+      res(null);
+    }catch(err){ res(null); } };
+    img.onerror=()=>res(null);
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -64 120 120" width="${N}" height="${N}">${fruitInner(p)}</svg>`);
+  });
+}
+function fitBites(list){
+  list.forEach(p=>{ (biteCache[p.id] ||= findBite(p)).then(b=>{ if(!b) return; const c=CATS[p.category];
+    document.querySelectorAll(`.fruit[data-id="${p.id}"]`).forEach(a=>{
+      const m=a.querySelector(".bitemark"), cr=a.querySelector(".crumbs");
+      m.setAttribute("style",biteOrigin(b)); m.innerHTML=biteShape(b,"#000");
+      cr.innerHTML=biteCrumbs(b,c.fill);
+    }); }); });
 }
 
 /* ---------- bite, then open; or shake the tree ---------- */
@@ -1828,31 +1883,32 @@ function renderCase(p){
 const SLICE=[
   ["design","major","Design major focused on physical design, manufacturing, and the climate."],
   ["physics","minor","Physics minor, plus research on cleaning up wastewater."],
-  ["art","","Into art: VFX, film, and t-shirt graphics."],
+  ["art","","Into all forms of art, especially mediums like sketching, painting, film, and fashion."],
   ["engineering","","Into engineering: prototypes, mechanisms, and making things by hand."],
   ["sustainability","","Into sustainability, and designing for the planet."],
   ["silliness","& impact","Into making an impact, and silliness."]
 ];
-/* the twig the about-me prints hang from: it grows in from the right edge of the screen, two-tone and
-   tapering like the tree's branches, with a little offshoot and a leaf at its free tip */
+/* the branch the about-me prints hang from: it grows in from the right edge of the screen, two-tone and
+   tapering like the tree's limbs, bending in a subtle, uneven zigzag, with a little offshoot and a leaf at its free tip */
 function drawTwig(){
   const pile=$("#pile"), svg=pile && pile.querySelector(".twig"), stem=pile && pile.querySelector(".stem"); if(!svg) return;
   const r=pile.getBoundingClientRect(); if(!r.width) return;
-  const vw=document.documentElement.clientWidth, x0=r.width*.16, W=Math.max(60, vw-r.left-x0+24), H=44;
-  const yT=27, yB=12, tT=4.2, tB=9;                       // tip at the left, base at the screen edge
-  const at=t=>[t*W, yT+(yB-yT)*t, tT+(tB-tT)*t];
-  const N=8, top=[], mid=[], bot=[];
-  for(let k=0;k<=N;k++){ const [x,y,th]=at(k/N); top.push([x,y-th/2]); mid.push([x,y]); bot.push([x,y+th/2]); }
+  const vw=document.documentElement.clientWidth, x0=r.width*.16, W=Math.max(60, vw-r.left-x0+24), H=56;
+  const yT=36, yB=19, tT=9, tB=21;                         // tip at the left, base at the screen edge
+  /* kinks every 55-105px, each nudged a few px up or down (alternating, uneven), the same on every visit */
+  const rand=rng(23), path=[[0,yT]]; let x=0, k=0;
+  while(true){ x+=55+rand()*50; if(x>W-30) break; const t=x/W; path.push([x, yT+(yB-yT)*t+(k++%2?-1:1)*(2+rand()*3.2)]); }
+  path.push([W,yB]);
+  const yAt=X=>{ for(let i=1;i<path.length;i++) if(X<=path[i][0]){ const [a,b]=[path[i-1],path[i]], u=(X-a[0])/((b[0]-a[0])||1); return a[1]+(b[1]-a[1])*u; } return yB; };
   const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ");
-  const off=at(.1), ox=off[0]-18, oy=off[1]-15;           // a short offshoot near the tip, angled up
+  const bx=Math.min(W*.1, 36), by=yAt(bx), ox=bx-22, oy=by-19;      // a short offshoot near the tip, angled up
   const leaf=(x,y,ang,L)=>{ const c=Math.cos(ang), s2=Math.sin(ang), w=L*.55, P=(u,v)=>[x+u*c-v*s2, y+u*s2+v*c];
     return `<polygon points="${pts([P(0,0),P(L*.42,-w/2),P(L,0)])}" fill="#119636"/><polygon points="${pts([P(0,0),P(L,0),P(L*.5,w/2)])}" fill="#1E6B3A"/>`; };
   svg.setAttribute("viewBox",`0 0 ${W.toFixed(1)} ${H}`); svg.style.left=x0+"px"; svg.style.width=W+"px";
-  svg.innerHTML=`<polygon points="${pts([...top,...mid.slice().reverse()])}" fill="#4B3129"/><polygon points="${pts([...mid,...bot.slice().reverse()])}" fill="#36221C"/>`+
-    `<polygon points="${pts([[off[0]-1,off[1]-1.5],[ox,oy-1.2],[ox,oy+1.2],[off[0]+1.5,off[1]+.5]])}" fill="#4B3129"/>`+
-    leaf(ox,oy,-2.55,15)+leaf(1,yT,-2.9,13);
-  /* the stem drops from the twig at the middle of the prints down to their top edge */
-  const sx=r.width/2-x0, yc=yT+(yB-yT)*(sx/W), printTop=r.height*.15;
+  svg.innerHTML=limb2([[ox,oy],[bx+2,by]],3.2,6.5,"#4B3129","#36221C")+limb2(path,tT,tB,"#4B3129","#36221C")+
+    leaf(ox,oy,-2.55,20)+leaf(1,yT,-2.9,18);
+  /* the stem drops from the branch at the middle of the prints down to their top edge */
+  const sx=r.width/2-x0, yc=yAt(sx)-4, printTop=r.height*.15;
   stem.style.top=(yc-1).toFixed(1)+"px"; stem.style.height=Math.max(8, printTop-yc+8).toFixed(1)+"px";
 }
 addEventListener("resize",()=>{ if(curPage==="about") drawTwig(); },{passive:true});
@@ -1893,7 +1949,8 @@ function buildSlice(){
       p.style.setProperty("--r",r+"deg"); p.style.setProperty("--x",x+"px"); p.style.setProperty("--y",y+"px");
       p.style.zIndex=String(10-i); p.style.opacity=i>3?"0":"1";
       p.classList.toggle("top",i===0); p.classList.remove("swing"); if(i===0 && animate && !reduceMotion){ void p.offsetWidth; p.classList.add("swing"); }
-      i===0 ? p.removeAttribute("aria-hidden") : p.setAttribute("aria-hidden","true"); }); };
+      i===0 ? p.removeAttribute("aria-hidden") : p.setAttribute("aria-hidden","true");
+      i===0 ? (p.tabIndex=0, p.setAttribute("role","button")) : (p.removeAttribute("tabindex"), p.removeAttribute("role")); }); };
   const show=(el,hint)=>{
     segEls.forEach(x=>{ const on=x===el; x.classList.toggle("on",on); x.setAttribute("aria-pressed",String(on)); });
     const d=SLICE[+el.dataset.i]; cap.innerHTML=esc(d[2])+(hint?`<span class="hint">hover or tap another slice</span>`:"");
@@ -1901,7 +1958,9 @@ function buildSlice(){
   };
   segEls.forEach(el=>{ el.addEventListener("mouseenter",()=>show(el)); el.addEventListener("focus",()=>show(el)); el.addEventListener("click",()=>show(el));
     el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); show(el);} }); });
-  pics.forEach(p=>p.addEventListener("click",()=>{ const sg=segEls.find(x=>x.dataset.k===p.dataset.k); if(sg && !p.classList.contains("top")) show(sg); }));
+  /* the front print opens big in the lightbox; a print peeking out behind it comes to the front instead */
+  pics.forEach(p=>{ p.addEventListener("click",()=>{ if(p.classList.contains("top")){ openLightbox([p],0); return; } const sg=segEls.find(x=>x.dataset.k===p.dataset.k); if(sg) show(sg); });
+    p.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ") && p.classList.contains("top")){ e.preventDefault(); openLightbox([p],0); } }); });
   /* silliness speaks first */
   const first=segEls.find(x=>x.dataset.k==="silliness"); if(first) show(first,true);
 }
@@ -1991,8 +2050,8 @@ function weigh(){
 
 /* copy a fruit icon for flying, giving its bite mask its own id so it stays visible */
 function cloneIco(ico){
-  const c=ico.cloneNode(true), m=c.querySelector("mask");
-  if(m){ const id=m.id+"-fly"; m.id=id; c.querySelector("[mask]")?.setAttribute("mask",`url(#${id})`); }
+  const c=ico.cloneNode(true);
+  c.querySelectorAll("mask").forEach(m=>{ const old=m.id, id=old+"-fly"; m.id=id; c.querySelectorAll(`[mask="url(#${old})"]`).forEach(el=>el.setAttribute("mask",`url(#${id})`)); });
   return c;
 }
 
