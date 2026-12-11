@@ -45,6 +45,8 @@ body{margin:0; background:#FFF4DE; min-height:100vh; color:var(--brown); font-fa
 img{max-width:100%; display:block}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--focus); outline-offset:3px; border-radius:6px}
+/* headings and the project window take focus only so screen readers start there; they aren't controls, so no ring */
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible{outline:none}
 [hidden]{display:none !important}
 .page{position:relative}
 .wrap{max-width:1300px; margin:0 auto; padding:0 var(--margin)}
@@ -117,7 +119,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 
 /* hero */
 #home{position:relative; overflow-x:clip}
-.lower{background:linear-gradient(to bottom right, #FFFBF2 0, #FFFBF2 15%, #FFF1D4 55%, #FFE3B0 100%)}
+.lower{background:#FFFBF2}
 .sky-zone{background:linear-gradient(180deg, #FFFBF2 0, #FFFBF2 10%, #FFF2D8 55%, #FFE3B0 100%)}
 .hero{position:relative; padding:clamp(28px,4.5vw,64px) 0 clamp(10px,2vw,20px)}
 .glow{position:absolute; z-index:0; pointer-events:none; right:-14vw; top:-30%; width:min(70vw,900px); aspect-ratio:1; border-radius:50%;
@@ -157,14 +159,23 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .key{transition:opacity .6s ease, translate .6s cubic-bezier(.2,.8,.2,1)}
 .orchard.hold .key, .orchard.hold .hint-m{opacity:0; translate:0 14px; pointer-events:none}
 .hint-m{transition:opacity .6s ease, translate .6s cubic-bezier(.2,.8,.2,1)}
-/* featured projects: between two matching rules, with a thick gold chevron bar down the left (notched in at the top, pointed at the bottom) */
-.start-here{margin:0 0 clamp(48px,7vw,84px); border-top:2.5px solid var(--brown); border-bottom:2.5px solid var(--brown); padding:18px 0 20px}
-.subtitle + .start-here{margin-top:clamp(26px,3.5vw,40px)}
+/* every project runs as two matching chapters (featured, all projects) between brown rules, each with a thick chevron bar down the left
+   (notched in at the top, pointed at the bottom): gold for featured, brown (like the rules) for all projects */
+.chapters{margin-top:clamp(26px,3.5vw,40px); border-top:2.5px solid var(--brown); border-bottom:2.5px solid var(--brown)}
+.start-here{padding:22px 0 26px}
+.start-here + .start-here{border-top:2.5px solid var(--brown); padding-top:26px}
+.start-sub{margin:0; font-weight:600; color:var(--brown-soft); text-transform:lowercase}
+.all-here .start-in::before{background:var(--brown)}
+.end-note{display:flex; justify-content:flex-end; margin:18px 0 0}
+.end-note a{font-weight:700; color:var(--green); text-decoration:none; text-transform:lowercase}
+.end-note a i{display:inline-block; font-style:normal; transition:transform .2s}
+.end-note a:hover i{transform:translateX(5px)}
+.end-note a:hover span{text-decoration:underline; text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){ .end-note a i{transition:none} }
 .start-in{position:relative; padding:4px 0 10px calc(var(--bar) + clamp(18px,2.2vw,28px)); --bar:18px}
 .start-in::before{content:""; position:absolute; left:0; top:0; bottom:0; width:var(--bar); background:#F2B705; clip-path:polygon(0 0, 50% 11px, 100% 0, 100% calc(100% - 11px), 50% 100%, 0 calc(100% - 11px))}
 .start-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px}
 .start-title{font:800 clamp(1.5rem,2.6vw,2rem)/1.05 var(--font); color:var(--green); margin:0; text-transform:lowercase}
-.start-sub{margin:0; font-weight:600; color:var(--brown-soft); text-transform:lowercase}
 #picks.picks{position:relative; display:grid; grid-auto-rows:1fr; align-items:stretch; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:28px clamp(14px,1.8vw,22px); margin:18px 0 0; padding:0}
 #picks .pick{position:relative; z-index:1}
 #picks .pick{display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:10px; min-width:0; white-space:normal; padding:10px 10px 14px; border-radius:18px; text-align:center; font-size:1rem; line-height:1.2}
@@ -185,9 +196,9 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   #picks .pick > span:not(.m){align-self:end}
   #picks .pick .m{grid-column:2; align-self:start; margin-top:0; font-size:.76rem}
 }
-/* in every project, featured rows get a yellow highlight */
-.group li.feat{background:#FCE38F}
-.group li.feat a{padding-left:8px; padding-right:8px}
+/* in every project, a featured row's fruit gets a gold outline (as on the tree) and its year a gold "featured ·" */
+.group li.feat a .t svg{filter:drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold))}
+.group li.feat .y::before{content:"featured · "; color:#B98900; font-weight:700}
 section[id], footer[id]{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px)}
 
 .tree-wrap{position:relative; min-width:0; transform-origin:50% 0}
@@ -267,7 +278,7 @@ body.intro .fruit .ico svg{filter:none}
 .picks .pl svg{width:22px; height:22px}
 .pick{display:inline-flex; align-items:center; gap:6px; padding:4px 14px 4px 5px; border-radius:999px; background:#FFFEFA; border:2.5px solid var(--outline); box-shadow:var(--hard); text-decoration:none; font-weight:700; font-size:.92rem; white-space:nowrap; text-transform:lowercase; transition:transform .12s, box-shadow .12s}
 .pick:hover{transform:translate(2px,3px); box-shadow:var(--hard-sm)}
-.pick svg{width:28px; height:28px; overflow:visible; filter:drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold))}
+.pick svg{width:28px; height:28px; overflow:visible}   /* the featured tiles' fruit have no gold outline (Bryan's call) */
 .picks .pl svg{filter:none}
 @media (max-width: 900px){ .picks{gap:10px 8px; margin-top:14px} .picks .pl{width:100%; font-size:.92rem} .pick{font-size:.8rem; padding:3px 11px 3px 4px; gap:4px} .pick svg{width:22px; height:22px} }
 .fruit.peek{z-index:5}
@@ -298,7 +309,11 @@ body.intro .fruit .ico svg{filter:none}
 .art-card:focus-visible{outline:3px solid var(--focus); outline-offset:4px}
 .art-card b{font-weight:700; font-size:1.05rem}
 .art-card i{font-style:normal; font-weight:600; font-size:.88rem; color:var(--brown-soft)}
-.groups{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:40px 24px; margin-top:44px}
+.groups{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px clamp(20px,3vw,40px); margin-top:22px}
+.group-stack{display:flex; flex-direction:column; gap:28px}
+.group-stack .group + .group{border-top:2.5px solid var(--brown); padding-top:24px}   /* a rule between sciences and art */
+@media (max-width:900px){ .groups{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:560px){ .groups{grid-template-columns:1fr} }
 .group h3{display:flex; align-items:center; gap:10px; font:800 1.35rem/1.1 var(--font); margin:0 0 12px; text-transform:lowercase}
 .group h3 svg{width:34px; height:34px; flex:none; overflow:visible}
 .group ul{list-style:none; margin:0; padding:0}
@@ -760,13 +775,17 @@ body.pz.intro .fruit .ico svg{filter:none}
     <div class="wrap">
       <h2 class="title" id="workTitle" tabindex="-1">every project</h2>
       <p class="subtitle">an alternative view of the tree</p>
-      <div class="start-here"><div class="start-in">
-        <div class="start-head"><h3 class="start-title">featured projects</h3>
-        <p class="start-sub">short on time? start with these.</p></div>
-        <div class="picks" id="picks" aria-label="Featured projects"></div>
-      </div></div>
-      <p class="subtitle sort-note">picked and sorted by section, newest first</p>
-      <div class="groups" id="groups"></div>
+      <div class="chapters">
+        <div class="start-here"><div class="start-in">
+          <div class="start-head"><h3 class="start-title">featured projects</h3></div>
+          <div class="picks" id="picks" aria-label="Featured projects"></div>
+        </div></div>
+        <div class="start-here all-here"><div class="start-in">
+          <div class="start-head"><h3 class="start-title">all projects</h3><p class="start-sub">by section, newest first</p></div>
+          <div class="groups" id="groups"></div>
+        </div></div>
+      </div>
+      <p class="end-note"><a href="#tree"><span>or go climb the tree</span> <i aria-hidden="true">→</i></a></p>
     </div>
   </section>
 
@@ -1989,9 +2008,9 @@ function applyFilter(pull){
 function buildGroups(){
   $("#groups").innerHTML=Object.entries(CATS).filter(([k])=>k!=="art").map(([k,c])=>{
     const items=newestFirst.filter(p=>p.category===k); if(!items.length) return "";   // newest first; featured rows stay in date order, just highlighted
-    return `<div class="group"><h3>${dotSwatch(k)}${esc(c.label)}</h3><ul>${
+    return `${k==="science"?'<div class="group-stack">':""}<div class="group"><h3>${dotSwatch(k)}${esc(c.label)}</h3><ul>${
       items.map(p=>`<li${FEATURED.includes(p.id)?' class="feat"':""}><a href="#${p.id}"><span class="t">${smallFruit(p)}<span>${esc(p.title)}${FEATURED.includes(p.id)?'<span class="sr-only"> (featured)</span>':""}</span></span><span class="y">${yearLabel(p)}</span></a></li>`).join("")}</ul></div>`;
-  }).join("")+`<div class="group"><h3><svg viewBox="-60 -64 120 120" aria-hidden="true">${fruitInner(ART_FRUIT)}</svg>${esc(CATS.art.label)}</h3><ul><li><a href="#art"><span class="t"><span>open the dragonfruit</span></span><span class="y">${newestFirst.filter(isArt).length} pieces</span></a></li></ul></div>`;
+  }).join("")+`<div class="group"><h3><svg viewBox="-60 -64 120 120" aria-hidden="true">${fruitInner(ART_FRUIT)}</svg>${esc(CATS.art.label)}</h3><ul><li><a href="#art"><span class="t"><span>view some of my art :)</span></span></a></li></ul></div>${newestFirst.some(p=>p.category==="science")?"</div>":""}`;   /* closes the sciences + art column */
   buildArt();
 }
 /* ---------- the art page: every art piece, as placeholders for now ---------- */
@@ -2332,7 +2351,8 @@ function buildPicks(){
   const items=FEATURED.map(id=>PROJECTS.find(p=>p.id===id)).filter(Boolean);
   $("#picks").innerHTML=
     items.map((p,k)=>{ const im=(p.hero&&p.hero.src)?p.hero:(p.video&&p.video.thumb);   /* the photo is decorative here: the tile's text names the project */
-      return `<a class="pick" href="#${p.id}"><span class="ph">${im?`<img src="${im.src}" alt="" width="${im.w}" height="${im.h}" loading="lazy" decoding="async">`:""}${smallFruit(p)}</span><span>${esc(PICK_LABEL[p.id]||p.title)}</span><span class="m">${esc(CATS[p.category].label)} · ${esc(yearLabel(p))}</span></a>`; }).join("");
+      return `<a class="pick" href="#${p.id}"><span class="ph">${im?`<img src="${im.src}" alt="" width="${im.w}" height="${im.h}" loading="lazy" decoding="async">`:""}<svg viewBox="-60 -64 120 120" aria-hidden="true"><image class="fshadow" x="-81" y="-82" width="168" height="168" data-shadow="${p.id}"/>${fruitInner(p)}</svg></span><span>${esc(PICK_LABEL[p.id]||p.title)}</span><span class="m">${esc(CATS[p.category].label)} · ${esc(yearLabel(p))}</span></a>`; }).join("");
+  bakeShadows(items);   /* the same soft, baked silhouette shadow the tree's fruit use, under each tile's fruit */
 }
 /* ---------- staged reveal: the tree grows first, then the controls arrive ---------- */
 let revealTimer=null;
@@ -2389,17 +2409,25 @@ function splitName(){
 function seedName(){
   const h=$(".name"), ch=[...h.querySelectorAll(".ch")]; if(!ch.length) return;
   h.classList.remove("quick"); h.classList.add("seeding");
-  const seeds=ch.filter(c=>c.classList.contains("seed"));
-  /* the seeds sit together in the middle of the screen, over the trunk, then spread into place */
-  const mid=document.documentElement.clientWidth/2;
-  let x=mid - seeds.reduce((a,c)=>a+c.offsetWidth,0)/2;
-  seeds.forEach(c=>{ c.style.setProperty("--tx", (x-c.getBoundingClientRect().left).toFixed(1)+"px"); x+=c.offsetWidth; });
+  placeSeeds();
+  /* on a first visit Jost may still be loading, so the letters were measured in the fallback font:
+     measure again once it arrives, or b and q land on top of each other */
+  const cs=getComputedStyle(h), again=()=>{ if(h.classList.contains("seeding")) placeSeeds(); };
+  document.fonts?.load(`${cs.fontStyle} ${cs.fontWeight} 1em ${cs.fontFamily}`).then(again, ()=>{});
+  document.fonts?.ready.then(again);
   const seedIdx=ch.map((c,i)=>c.classList.contains("seed")?i:-1).filter(i=>i>=0);
   ch.forEach((c,i)=>{
     const dist=Math.min(...seedIdx.map(j=>Math.abs(i-j)));
     c.style.setProperty("--d", c.classList.contains("seed") ? "0s" : (.18+dist*.06).toFixed(2)+"s");
     c.style.setProperty("--rd", (.62+i*.04).toFixed(2)+"s");
   });
+}
+/* the seeds sit together in the middle of the screen, over the trunk, then spread into place */
+function placeSeeds(){
+  const seeds=[...$(".name").querySelectorAll(".ch.seed")], mid=document.documentElement.clientWidth/2;
+  let x=mid - seeds.reduce((a,c)=>a+c.offsetWidth,0)/2;
+  seeds.forEach(c=>{ const now=parseFloat(c.style.getPropertyValue("--tx"))||0;
+    c.style.setProperty("--tx", (x-(c.getBoundingClientRect().left-now)).toFixed(1)+"px"); x+=c.offsetWidth; });
 }
 function sproutName(fast){
   const h=$(".name"); if(!h.classList.contains("seeding")) return;
