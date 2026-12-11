@@ -83,6 +83,30 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 @media (max-width:640px){ .pages{gap:0} .pages a{padding:7px 6px; gap:6px; font-size:1rem} .pages .lg{display:none} .pages .sm{display:inline} }
 @media (prefers-reduced-motion:reduce){ .pages .ic > span{transition:none} }
 .cs-end{display:flex; flex-wrap:wrap; gap:14px; margin:40px 0 0}
+.cs-next{display:grid; gap:4px; max-width:520px; margin:56px 0 0; padding:16px 22px 18px; background:#FFFEFA; border:2.5px solid var(--outline); border-left:10px solid var(--cc); box-shadow:var(--hard); color:var(--brown); text-decoration:none; transition:transform .15s, box-shadow .15s}
+.cs-next:hover, .cs-next:focus-visible{transform:translate(-2px,-2px); box-shadow:5px 6px 0 rgba(62,42,12,.9)}
+.cs-next:active{transform:translate(2px,3px); box-shadow:1px 1px 0 rgba(62,42,12,.9)}
+.nx-lab{font:700 .82rem/1 var(--font); letter-spacing:.06em; text-transform:lowercase; color:var(--verm); display:flex; align-items:center; gap:8px}
+.nx-lab i{font-style:normal; transition:transform .2s}
+.cs-next:hover .nx-lab i, .cs-next:focus-visible .nx-lab i{transform:translateX(5px)}
+.nx-t{display:flex; align-items:center; gap:12px}
+.nx-t svg{width:44px; height:44px; flex:none; transition:transform .25s}
+.cs-next:hover .nx-t svg{transform:rotate(-8deg) scale(1.1)}
+.nx-t b{font:800 clamp(1.3rem,2.4vw,1.7rem)/1.1 var(--font); color:var(--green); text-transform:lowercase}
+.nx-s{font-size:.92rem; color:#7A5A48; padding-left:56px}
+.cs-next + .cs-end{margin-top:28px}
+.nx-s{text-transform:lowercase}
+/* opening from the tree: the title is there at once; the summary, each fact, the link and the main photo fade down into place, top to bottom */
+.cs-hero.wipe :is(.cs-sub, .facts > div, .cs-link), .cs-hero.wipe + .cs-body .cs-main > :first-child{animation:dropIn .55s cubic-bezier(.2,.7,.3,1) both}
+.cs-hero.wipe .cs-sub{animation-delay:.05s}
+.cs-hero.wipe .facts > div:nth-child(1){animation-delay:.16s}
+.cs-hero.wipe .facts > div:nth-child(2){animation-delay:.22s}
+.cs-hero.wipe .facts > div:nth-child(3){animation-delay:.28s}
+.cs-hero.wipe .facts > div:nth-child(4){animation-delay:.34s}
+.cs-hero.wipe .facts > div:nth-child(5){animation-delay:.4s}
+.cs-hero.wipe .cs-link{animation-delay:.44s}
+.cs-hero.wipe + .cs-body .cs-main > :first-child{animation-delay:.5s; animation-duration:.7s}
+@keyframes dropIn{from{opacity:0; transform:translateY(-10px)} to{opacity:1; transform:none}}
 [data-page][hidden]{display:none !important}
 #about{padding-top:clamp(40px,6vw,80px)}
 .mark{display:block; width:58px; height:58px; text-decoration:none; border-radius:50%}
@@ -131,20 +155,32 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .key-clear:active{transform:translate(1px,1px); box-shadow:1px 1px 0 #4B3129}
 .key-clear:focus-visible{outline:3px solid var(--focus); outline-offset:3px}
 .key{transition:opacity .6s ease, translate .6s cubic-bezier(.2,.8,.2,1)}
-.orchard.hold .key{opacity:0; translate:0 14px; pointer-events:none}
-/* featured projects: a gold card of tiles, so it reads as the place to start */
-.start-here{margin:0 0 clamp(48px,7vw,84px); padding:clamp(20px,3vw,34px); background:#FFF1C4; border:2.5px solid #D49B00; border-radius:24px; box-shadow:var(--hard)}
-.start-title{font:800 clamp(1.9rem,3.6vw,2.8rem)/1 var(--font); color:var(--verm); margin:0; text-transform:lowercase; text-shadow:.045em .055em 0 var(--soft-o)}
-.start-sub{margin:8px 0 0; font-weight:600; color:var(--brown-soft); text-transform:lowercase}
-#picks.picks{display:grid; grid-auto-rows:1fr; align-items:stretch; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:clamp(12px,1.6vw,18px); margin:clamp(16px,2vw,24px) 0 0}
-#picks .pick{display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:10px; min-width:0; white-space:normal; padding:18px 12px 16px; border-radius:18px; text-align:center; font-size:1rem; line-height:1.2}
-#picks .pick svg{width:58px; height:58px}
+.orchard.hold .key, .orchard.hold .hint-m{opacity:0; translate:0 14px; pointer-events:none}
+.hint-m{transition:opacity .6s ease, translate .6s cubic-bezier(.2,.8,.2,1)}
+/* featured projects: between two matching rules, with a thick gold chevron bar down the left (notched in at the top, pointed at the bottom) */
+.start-here{margin:0 0 clamp(48px,7vw,84px); border-top:2.5px solid var(--brown); border-bottom:2.5px solid var(--brown); padding:18px 0 20px}
+.start-in{position:relative; padding:4px 0 10px calc(var(--bar) + clamp(18px,2.2vw,28px)); --bar:18px}
+.start-in::before{content:""; position:absolute; left:0; top:0; bottom:0; width:var(--bar); background:#F2B705; clip-path:polygon(0 0, 50% 11px, 100% 0, 100% calc(100% - 11px), 50% 100%, 0 calc(100% - 11px))}
+.start-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px}
+.start-title{font:800 clamp(1.5rem,2.6vw,2rem)/1.05 var(--font); color:var(--green); margin:0; text-transform:lowercase}
+.start-sub{margin:0; font-weight:600; color:var(--brown-soft); text-transform:lowercase}
+#picks.picks{position:relative; display:grid; grid-auto-rows:1fr; align-items:stretch; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:28px clamp(14px,1.8vw,22px); margin:18px 0 0; padding:0}
+#picks .pick{position:relative; z-index:1}
+#picks .pick{display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:10px; min-width:0; white-space:normal; padding:10px 10px 14px; border-radius:18px; text-align:center; font-size:1rem; line-height:1.2}
+/* each tile leads with the project's main photo (square corners), with its fruit hanging off the bottom edge */
+#picks .pick .ph{position:relative; display:block; width:100%; aspect-ratio:4/3; margin-bottom:16px}
+#picks .pick .ph img{width:100%; height:100%; object-fit:cover; border:2px solid var(--outline); background:var(--cream)}
+#picks .pick .ph svg{position:absolute; left:50%; bottom:-20px; translate:-50% 0; width:44px; height:44px; transform-origin:50% 35%; transition:scale .3s cubic-bezier(.2,.8,.2,1)}
+#picks .pick:hover .ph svg, #picks .pick:focus-visible .ph svg{scale:1.22}   /* hovering a tile grows its fruit a little */
+@media (prefers-reduced-motion:reduce){ #picks .pick .ph svg{transition:none} }
 #picks .pick .m{font-size:.8rem; font-weight:600; color:var(--brown-soft); margin-top:auto}   /* the section and year line up along the bottom of every tile */
 /* on phones the tiles become compact rows: fruit on the left, title and year beside it */
 @media (max-width:560px){
-  #picks.picks{grid-template-columns:1fr; grid-auto-rows:auto; gap:10px}
-  #picks .pick{display:grid; grid-template-columns:36px minmax(0,1fr); column-gap:12px; row-gap:1px; align-items:center; padding:9px 14px 9px 10px; border-radius:14px; text-align:left; font-size:.98rem}
-  #picks .pick svg{width:36px; height:36px; grid-row:1 / 3}
+  #picks.picks{grid-template-columns:1fr; grid-auto-rows:auto; gap:10px; padding:0}
+  .start-in{--bar:14px; padding-left:calc(var(--bar) + 14px)}
+  #picks .pick{display:grid; grid-template-columns:76px minmax(0,1fr); column-gap:14px; row-gap:1px; align-items:center; padding:8px 14px 8px 8px; border-radius:14px; text-align:left; font-size:.98rem}
+  #picks .pick .ph{grid-row:1 / 3; margin:0}
+  #picks .pick .ph svg{left:auto; right:-9px; bottom:-7px; translate:none; width:26px; height:26px}
   #picks .pick > span:not(.m){align-self:end}
   #picks .pick .m{grid-column:2; align-self:start; margin-top:0; font-size:.76rem}
 }
@@ -152,7 +188,6 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .group li.feat{background:#FCE38F}
 .group li.feat a{padding-left:8px; padding-right:8px}
 section[id], footer[id]{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px)}
-.start-here .picks{margin-top:14px}
 
 .tree-wrap{position:relative; min-width:0; transform-origin:50% 0}
 .intro-ground{display:none}
@@ -189,8 +224,8 @@ body.intro .fruit .ico svg{filter:none}
 .fruits{position:absolute; inset:0; pointer-events:none}
 .fruit{position:absolute; transform:translate(-50%,-50%); text-decoration:none; color:var(--brown); display:block; pointer-events:auto; transition:opacity .25s}
 .fruit:hover, .fruit:focus-visible{z-index:5}
-.fruit .ico{display:block; transform-origin:50% 0; transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
-.fruit:hover .ico, .fruit:focus-visible .ico{transform:translateY(-3px) scale(1.07)}   /* a quick lift and grow from the stem, while the swing starts */
+.fruit .ico{display:block; transform-origin:50% 0; transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.fruit:hover .ico, .fruit:focus-visible .ico, .fruit.peek .ico{transform:translateY(-2px) scale(1.05)}   /* a soft lift from the stem; the swing itself is physics, pushed by the cursor (see "hover swing") */
 @media (prefers-reduced-motion:reduce){ .fruit .ico{transition:none} }
 .fruit .ico svg{display:block; width:100%; height:100%; overflow:visible}
 .fruit .sway{transform-box:fill-box; transform-origin:50% 0%}
@@ -199,7 +234,6 @@ body.intro .fruit .ico svg{filter:none}
 .fruit.budding .bud{opacity:1}
 .fruit.ripe .ripe-g{transform:none; opacity:1}
 .fruit.ripe .bud{opacity:0; transform:scale(.3)}
-.fruit:hover .sway, .fruit:focus-visible .sway{animation:sway 1.2s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(8deg)}75%{transform:rotate(-8deg)}}
 .fruits.shake .sway{animation:shake .9s ease-out}
 @keyframes shake{15%{transform:rotate(14deg)}35%{transform:rotate(-11deg)}55%{transform:rotate(7deg)}75%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
@@ -211,16 +245,19 @@ body.intro .fruit .ico svg{filter:none}
 .fruit .crumb{opacity:0}
 .fruit.bite .crumb{animation:crumb .45s ease-out forwards}
 @keyframes crumb{0%{opacity:1; translate:0 0} 100%{opacity:0; translate:var(--cx) var(--cy)}}
-.fruit .string{position:absolute; left:50%; top:calc(50% + var(--r)); width:2px; height:14px; background:var(--bark); opacity:0; transition:opacity .15s}
+.fruit .string{position:absolute; left:50%; top:calc(50% + var(--r)); width:2px; height:14px; background:var(--bark); opacity:0; transform:scaleY(0); transform-origin:50% 0; transition:opacity .12s, transform .18s ease-out}
 .fruit .tag{position:absolute; left:50%; top:calc(50% + var(--r) + 12px); width:max-content; max-width:190px;
-  transform:translateX(calc(-50% + var(--shift,0px))) rotate(-2deg); transform-origin:50% 0;
-  background:#FFFEFA; border:2.5px solid var(--outline); border-left:7px solid var(--cat); border-radius:12px; box-shadow:var(--hard); padding:7px 13px 8px; line-height:1.1; opacity:0; transition:opacity .15s; text-transform:lowercase}
+  transform:translateX(calc(-50% + var(--shift,0px))) translateY(-6px) rotate(-8deg); transform-origin:50% 0;
+  background:#FFFEFA; border:2.5px solid var(--outline); border-radius:12px; box-shadow:var(--hard); padding:7px 13px 8px; line-height:1.1; opacity:0; transition:opacity .14s, transform .2s; text-transform:lowercase}
+/* the tag unfurls: the string drops, then the tag swings down into place (a beat after the cursor arrives, so sweeping past doesn't flash tags) */
+.fruit.lit .string, .fruit:focus-visible .string, .fruit.peek .string{opacity:1; transform:none}
+.fruit.lit .tag, .fruit:focus-visible .tag, .fruit.peek .tag{opacity:1; transform:translateX(calc(-50% + var(--shift,0px))) rotate(-2deg); transition:opacity .2s .06s, transform .45s .06s cubic-bezier(.2,.9,.3,1.15)}
+@media (prefers-reduced-motion:reduce){ .fruit .tag, .fruit .string{transition:opacity .12s} .fruit .tag, .fruit.lit .tag{transform:translateX(calc(-50% + var(--shift,0px))) rotate(-2deg)} .fruit .string{transform:none} }
 .fruit .tag b{display:block; font-weight:700; font-size:1.02rem}
 .fruit .tag, .fruit .string{pointer-events:none}   /* the tag and its preview never catch the pointer */
 .fruit .tag .tag-img{display:block; width:164px; height:104px; object-fit:cover; border-radius:7px; margin:3px 0 8px; background:var(--cream)}
 @media (hover:none){ .fruit .tag .tag-img{display:none} }   /* phones keep the plain tag */
 .fruit .tag i{display:block; font-style:normal; font-weight:500; font-size:.8rem; color:var(--brown-soft); margin-top:2px}
-.fruit:hover .tag, .fruit:focus-visible .tag, .fruit:hover .string, .fruit:focus-visible .string{opacity:1}
 /* featured fruit get a thin gold outline and a soft glow */
 .fruit.feat .ico svg{filter:drop-shadow(3px 0 0 var(--gold)) drop-shadow(-3px 0 0 var(--gold)) drop-shadow(0 3px 0 var(--gold)) drop-shadow(0 -3px 0 var(--gold)) drop-shadow(0 0 6px rgba(242,183,5,.7)) drop-shadow(0 0 13px rgba(242,183,5,.45))}
 .group a .t svg.star{width:20px; height:20px; margin-left:-2px}
@@ -232,9 +269,7 @@ body.intro .fruit .ico svg{filter:none}
 .pick svg{width:28px; height:28px; overflow:visible; filter:drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold))}
 .picks .pl svg{filter:none}
 @media (max-width: 900px){ .picks{gap:10px 8px; margin-top:14px} .picks .pl{width:100%; font-size:.92rem} .pick{font-size:.8rem; padding:3px 11px 3px 4px; gap:4px} .pick svg{width:22px; height:22px} }
-.fruit.peek .tag, .fruit.peek .string{opacity:1}
 .fruit.peek{z-index:5}
-.fruit.peek .sway{animation:sway 1.2s ease-in-out 1}
 .fruit.dim{opacity:.16; pointer-events:none}
 /* the grey goes on the drawing itself, replacing a featured fruit's gold outline, so two filters never stack
    (a filtered fruit inside a filtered link got drawn in the wrong place in some browsers) */
@@ -367,9 +402,15 @@ body.intro .fruit .ico svg{filter:none}
 .cs-art svg{display:block; width:100%; max-width:420px; margin-left:auto; height:auto; overflow:visible}
 .scale-pan{transform-box:view-box; transform-origin:220px 236px}
 .scale-needle{transform-box:view-box; transform-origin:220px 118px; transform:rotate(-135deg)}
-.weighed .scale-needle{transform:rotate(var(--ang)); transition:transform 1.1s cubic-bezier(.3,1.7,.5,1)}
-@media (prefers-reduced-motion: no-preference){ .weighed .scale-pan{animation:pan 1.3s cubic-bezier(.3,1.2,.5,1)} }
-@keyframes pan{0%{transform:translateY(10px) rotate(3deg)}35%{transform:translateY(-3px) rotate(-2deg)}65%{transform:rotate(1deg)}100%{transform:none}}
+.weighed .scale-needle{transform:rotate(var(--ang)); transition:transform 1.25s .04s cubic-bezier(.25,1.3,.45,1)}
+/* the fruit lands with speed: the pan starts at rest and dips to absorb it, then settles, and the fruit squashes a little */
+@media (prefers-reduced-motion: no-preference){
+  .weighed .scale-pan{animation:pan 1.15s linear}
+  .weighed .cs-squash{animation:squash .5s linear}
+}
+@keyframes pan{0%{transform:none; animation-timing-function:cubic-bezier(.2,.7,.4,1)} 16%{transform:translateY(9px) rotate(1.6deg); animation-timing-function:cubic-bezier(.45,0,.4,1)} 42%{transform:translateY(-2.5px) rotate(-.9deg); animation-timing-function:cubic-bezier(.45,0,.4,1)} 68%{transform:translateY(1px) rotate(.4deg); animation-timing-function:cubic-bezier(.45,0,.4,1)} 100%{transform:none}}
+.cs-squash{transform-box:fill-box; transform-origin:50% 100%}
+@keyframes squash{0%{transform:none; animation-timing-function:cubic-bezier(.2,.7,.4,1)} 22%{transform:scale(1.07,.91); animation-timing-function:cubic-bezier(.45,0,.4,1)} 55%{transform:scale(.98,1.03); animation-timing-function:cubic-bezier(.45,0,.4,1)} 100%{transform:none}}
 .cs-body{padding-bottom:clamp(30px,5vw,60px)}
 .shot{background:var(--cream); border:3px dashed var(--verm); border-radius:14px; aspect-ratio:16/9; max-width:760px; display:grid; place-items:center; text-align:center; padding:20px; color:var(--brown-soft); margin:0 0 44px; font-weight:500}
 .shot b{display:block; font-weight:700; color:var(--brown); font-size:1.1rem}
@@ -613,34 +654,70 @@ body.pz.intro .fruit .ico svg{filter:none}
 .depth-tog.away{opacity:0; translate:0 10px; pointer-events:none}
 @media (prefers-reduced-motion: reduce){ .depth-tog, .depth-tog .sw, .depth-tog .sw::after{transition:none} }
 
-/* ---- the tree's filter: index tabs off a dark rule; the selected tab fills with its color and pulls out ---- */
+/* ---- the tree's filter: a plain notebook card ("filter here"). Each row has a small bud that ripens into its
+   section's fruit when picked; one ribbon hangs from the top edge, as long as the picked section's count.
+   Hovering a row shows a hatched ghost of its ribbon; clicking drops the real ribbon to that length with a little swing ---- */
 .orchard{grid-template-columns:200px minmax(0,1fr); gap:24px}
 .key{top:calc(env(safe-area-inset-top,0px) + 92px)}
 @media (min-width:641px) and (max-width:980px){ .key{background:none; backdrop-filter:none; -webkit-backdrop-filter:none; margin:0; padding:0} }   /* medium screens keep the side column, so drop the band the older above-the-tree legend had */
+.hint-m{display:none}
 .key .hint{max-width:16ch; margin:0 0 14px; font:600 .92rem/1.3 var(--font); color:var(--brown-soft)}
-.key-bar{flex-direction:column; align-items:stretch; gap:8px; border-left:4px solid var(--brown)}
-.key-btn{gap:8px; justify-content:flex-start; padding:7px 12px 7px 11px; margin-right:18px; background:#FFFEFA; border:2.5px solid var(--outline); border-left:none; border-radius:0 12px 12px 0; box-shadow:var(--hard-sm); transition:margin .15s, background .15s, border-color .15s, box-shadow .15s}
-.key-btn.all{padding-left:14px}
-.key-btn svg{width:17px; height:17px}
-.key-btn .lbl{font:700 1rem/1.1 var(--font); color:var(--brown)}
-.key-btn .n{margin-left:auto; font:700 .82rem/1 var(--font); color:var(--brown-soft); background:rgba(62,42,12,.08); border-radius:999px; padding:3px 7px}
-.key-btn:hover{box-shadow:3px 4px 0 #4B3129}
-.key-btn:hover svg, .key-btn[aria-pressed="true"] svg{transform:none}
-.key-btn[aria-pressed="true"]{background:var(--c); border-color:var(--cd); margin-right:0}
-.key-btn[aria-pressed="true"] svg circle{stroke:#FFFBF2}
-.key-btn[aria-pressed="true"] .lbl{color:var(--ink); text-decoration:none}
-.key-btn[aria-pressed="true"] .n{color:var(--ink); background:rgba(255,251,242,.22)}
+.key-bar{position:relative; flex-direction:column; align-items:stretch; gap:2px; padding:48px 14px 14px; background:#FFFEFA; border:2px solid var(--outline); border-radius:5px; box-shadow:var(--hard)}
+.nb-head{position:absolute; top:15px; left:16px; margin:0; font:600 .8rem/1 var(--font); letter-spacing:.08em; color:var(--brown-soft); text-transform:lowercase}
+.nb-head::after{content:""; position:absolute; left:0; top:calc(100% + 6px); width:84px; height:1.5px; background:var(--outline)}
+.key-btn{position:relative; gap:9px; padding:6px 8px; margin:0 -8px; border-radius:6px; background:none; border:none; box-shadow:none}
+.key-btn .bud{width:28px; height:28px; flex:none; overflow:visible}
+.key-btn:hover .bud, .key-btn[aria-pressed="true"] .bud{transform:none}   /* the older legend scaled the whole icon; the bud animates its own parts */
+.key-btn .bud .peek, .key-btn .bud .ripe{transform-box:view-box; transform-origin:50% 50%}
+.key-btn .bud .peek{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.key-btn .bud .ripe{transform:scale(.56); transition:transform .4s cubic-bezier(.2,.9,.3,1.25)}
+.key-btn[aria-pressed="true"] .bud .ripe{transform:none}
+.key-btn:not([aria-pressed="true"]):hover .bud .peek, .key-btn:not([aria-pressed="true"]):focus-visible .bud .peek{transform:scale(1.25) rotate(-8deg)}
+.key-btn[aria-pressed="true"]:hover .bud .peek{transform:rotate(-8deg)}
+.key-btn .lbl, .key-btn .n{transition:translate .25s cubic-bezier(.2,.8,.2,1), color .2s}
+.key-btn:hover .lbl, .key-btn:hover .n, .key-btn:focus-visible .lbl, .key-btn:focus-visible .n{translate:3px 0}
+.key-btn .lbl{font:600 1.02rem/1.1 var(--font); color:var(--brown)}
+.key-btn .n{margin-left:0; padding:0; background:none; font:500 .82rem/1 var(--font); color:#9A8466}
+/* rows that aren't picked go a little grey; hovering one brings it back */
+.key-btn:not([aria-pressed="true"]) .lbl{color:#A8977F}
+.key-btn:not([aria-pressed="true"]) .n{color:#BDAE98}
+.key-btn .bud{transition:opacity .2s}
+.key-btn:not([aria-pressed="true"]) .bud{opacity:.6}
+.key-btn:not([aria-pressed="true"]):is(:hover, :focus-visible) .lbl{color:var(--brown)}
+.key-btn:not([aria-pressed="true"]):is(:hover, :focus-visible) .n{color:#9A8466}
+.key-btn:not([aria-pressed="true"]):is(:hover, :focus-visible) .bud{opacity:1}
+@media (min-width:641px){ .key-btn .n{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap} }   /* the ribbon shows the count on desktop, so the number stays only for screen readers; phones (no ribbon) keep it */
+.key-btn[aria-pressed="true"] .lbl{color:var(--cd); text-decoration:none}
+.key-btn[aria-pressed="true"] .n{color:var(--cd); background:none}
+.key-btn:focus-visible{outline:3px solid var(--focus); outline-offset:0}
 .key-bar[data-active] .key-btn:not([aria-pressed="true"]){opacity:1; filter:none}
+.nb-ribbon{position:absolute; top:-4px; right:12px; width:22px; height:var(--len,40px); background:linear-gradient(90deg, var(--rc,#8A5A2B) 0 62%, color-mix(in srgb, var(--rc,#8A5A2B) 78%, #000) 62%); clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%); pointer-events:none; transform-origin:50% 0; transition:height .6s cubic-bezier(.3,1.45,.45,1), opacity .2s}
+.nb-ribbon.pull{animation:ribbonSwing .7s cubic-bezier(.3,.7,.4,1)}
+.nb-ribbon.pull b{animation:countPop .45s .12s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes ribbonSwing{0%{rotate:0deg} 30%{rotate:5deg} 58%{rotate:-2.5deg} 80%{rotate:1deg} 100%{rotate:0deg}}
+@keyframes countPop{0%{scale:.6; opacity:.3} 100%{scale:1; opacity:1}}
+.key-bar.previewing .nb-ribbon{opacity:.3}   /* while previewing, the real ribbon steps back so the ghost reads, longer or shorter */
+.nb-ghost{position:absolute; top:-4px; right:12px; width:22px; height:var(--glen,40px); z-index:1; background:repeating-linear-gradient(135deg, var(--gc) 0 3px, color-mix(in srgb, var(--gc) 30%, #FFFEFA) 3px 7px); clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%); pointer-events:none; opacity:0; transition:height .35s cubic-bezier(.25,.8,.3,1), opacity .2s}
+.key-bar.previewing .nb-ghost{opacity:1}
+.nb-ghost b{position:absolute; left:2px; right:2px; bottom:12px; padding:2px 0; border-radius:3px; background:#FFFEFA; text-align:center; font:800 .74rem/1 var(--font); color:var(--gt)}
+.nb-ribbon b{position:absolute; left:0; right:0; bottom:13px; text-align:center; font:700 .78rem/1 var(--font); color:var(--rt,#FFFBF2)}
+@media (prefers-reduced-motion:reduce){ .nb-ribbon.pull, .nb-ribbon.pull b{animation:none} .nb-ghost, .nb-ribbon, .key-btn .bud .peek, .key-btn .bud .ripe, .key-btn .lbl, .key-btn .n{transition:none} }
 @media (max-width:640px){
-  .orchard{grid-template-columns:1fr; gap:0}
-  .key{top:calc(env(safe-area-inset-top,0px) + 64px)}
-  .key .hint{max-width:none; text-align:center; font-size:.85rem; margin:0 0 8px}
-  .key-bar{flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:10px 0; border-left:none}
-  .key-btn{padding:5px 10px 5px 8px; gap:6px; margin:0 0 8px; border-left:2.5px solid var(--outline); border-top:4px solid var(--brown); border-radius:0 0 10px 10px}   /* each tab carries its piece of the rule */
-  .key-btn[aria-pressed="true"]{margin-bottom:0; border-left-color:var(--cd)}
-  .key-btn svg{width:14px; height:14px}
-  .key-btn .lbl{font-size:.9rem}
-  .key-btn .n{font-size:.74rem; padding:2px 6px}
+  .orchard{grid-template-columns:minmax(0,1fr); gap:0}
+  .key{top:calc(env(safe-area-inset-top,0px) + 64px); min-width:0}
+  .key{padding-top:8px; padding-bottom:10px}
+  .key .hint{display:none}   /* phones: the hint sits above, out of the sticky bar, so the bar stays one slim row */
+  .hint-m{display:block; margin:0 0 4px; text-align:center; font:600 .85rem/1.3 var(--font); color:var(--brown-soft)}
+  .key-bar{flex-direction:row; flex-wrap:nowrap; justify-content:flex-start; gap:0 2px; padding:5px 8px; box-shadow:var(--hard-sm); overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none}   /* one row that scrolls sideways if it has to, without the heading or ribbon */
+  .key-bar::-webkit-scrollbar{display:none}
+  .key-btn.all{margin-left:auto} .key-btn[data-cat="science"]{margin-right:auto}   /* centered when it fits, scrollable from the start when it doesn't */
+  .key-btn{flex:1 0 auto; flex-direction:column; justify-content:center}   /* each fruit sits above its label, so all five fit in one row */
+  .nb-head, .nb-ribbon, .nb-ghost{display:none}
+  .key-btn{margin:0; padding:3px 4px 4px; gap:1px}
+  .key-btn .bud{width:20px; height:20px}
+  .key-btn .lbl{font-size:.86rem}
+  .key-btn .n{display:none}   /* the counts aren't needed here either */
+  .key-btn:hover .lbl, .key-btn:focus-visible .lbl{translate:none}
 }
 </style>
 </head>
@@ -664,6 +741,7 @@ body.pz.intro .fruit .ico svg{filter:none}
   </section>
 
   <section class="wrap orchard hold" id="tree" aria-label="Project tree">
+    <p class="hint hint-m">pick a fruit to open its project</p>
     <div class="key" role="group" aria-label="Show projects by section">
       <p class="hint">pick a fruit to open its project</p>
       <div class="key-bar" id="keyBar"></div>
@@ -679,13 +757,13 @@ body.pz.intro .fruit .ico svg{filter:none}
   <div class="lower">
   <section class="section" id="work" data-page="work" aria-labelledby="workTitle">
     <div class="wrap">
-      <div class="start-here">
-        <h3 class="start-title">featured projects</h3>
-        <p class="start-sub">short on time? start with these.</p>
+      <div class="start-here"><div class="start-in">
+        <div class="start-head"><h3 class="start-title">featured projects</h3>
+        <p class="start-sub">short on time? start with these.</p></div>
         <div class="picks" id="picks" aria-label="Featured projects"></div>
-      </div>
+      </div></div>
       <h2 class="title" id="workTitle" tabindex="-1">every project</h2>
-      <p class="subtitle">sorted by section, newest first</p>
+      <p class="subtitle">an alternative view of the tree,<br>picked and sorted by section, newest first</p>
       <div class="groups" id="groups"></div>
     </div>
   </section>
@@ -871,7 +949,7 @@ const PROJECTS = [
 
   { id:"designathon-2025", title:"Circles for corners.inc", category:"uiux", date:"2025-05", when:"May 2025", role:"Designer", team:"Ashley Havens, Sadie Taylor",
     summary:"Circles: a shared, explore-to-unlock map that brings the whole friend group into Corner, not just the planners. 2nd place in the corners.inc category at Stanford Designathon.",
-    hero:{src:"images/3cf07be33550358c3763bc5891f1ca2e.webp", w:1600, h:1004, alt:"Three Circles screens on pink: a grey 3D map, a group chat for the circle, and a 3D map with an unlocked building"},
+    hero:{src:"images/7c489a8da3f1fdc0e20627dcd950fb83.webp", w:1496, h:1004, alt:"Three Circles screens on pink: a grey 3D map, a group chat for the circle, and a 3D map with an unlocked building"},
     sections:[
       {h:"The need", t:"At Stanford Designathon, Ashley Havens, Sadie Taylor, and I took on the corners.inc challenge. Corner is a personalized map app that resonates with the Type A “head honchos” of a friend group, the ones who plan everything. We asked: how do we create a positive experience on Corner for everyone in the friend group?",
         img:[{src:"images/c291b99e3433e181337fa65368297c34.webp", w:1600, h:1123, alt:"Three screens from the current Corner app: a map with saved places, a feed of friends’ recommendations, and a profile with place lists", caption:"corner’s app before circles"}]},
@@ -1395,14 +1473,14 @@ function species(kind, c){
       return `<polygon points="${ptsStr(circ(38))}" fill="#8A5A2B" stroke="#6B431E" stroke-width="3"/>`+poly(circ(33),f)+poly(circ(11),"#F1F8DA")+s; }
 
     case "sunsetwave": {   // the sunset phone stand: its sun with seven rays, and a wave-shaped cutout where the wave dips into it
-      const cy=4, R=23, wave=x=>9-4.5*Math.sin((x+4)/7.5); let s="";
+      const cy=4, R=23, wave=x=>9-4.5*Math.sin((x+4)/7.5), K=1.35; let s="";   /* K: it's drawn small and scaled up, so every line width is divided by K to match the other fruit */
       for(let k=0;k<7;k++){ const a=Math.PI*1.02+k*(Math.PI*.96/6), w=.16, L=11;
-        s+=outlined([[Math.cos(a-w)*(R+1),cy+Math.sin(a-w)*(R+1)],[Math.cos(a)*(R+L),cy+Math.sin(a)*(R+L)],[Math.cos(a+w)*(R+1),cy+Math.sin(a+w)*(R+1)]],l,d,1.6); }
+        s+=outlined([[Math.cos(a-w)*(R+1),cy+Math.sin(a-w)*(R+1)],[Math.cos(a)*(R+L),cy+Math.sin(a)*(R+L)],[Math.cos(a+w)*(R+1),cy+Math.sin(a+w)*(R+1)]],l,d,1.6/K); }
       const top=[], bot=[]; for(let x=-R;x<=R+.01;x+=1){ const h=Math.sqrt(Math.max(0,R*R-x*x)); top.push([x,cy-h]); bot.push([x,Math.min(cy+h,wave(x))]); }
-      s+=shadeBody([...top,...bot.reverse()],f,d)+shine([[-16,-4],[-13,-13],[-5,-18],[-8,-11]]);
+      s+=shadeBody([...top,...bot.reverse()],f,d,3/K)+shine([[-16,-4],[-13,-13],[-5,-18],[-8,-11]]);
       const band=[[-31,26]]; for(let x=-31;x<=31.01;x+=2) band.push([x,wave(x)]); band.push([31,26]);   // the wave, meeting the sun's edge, flat along the bottom
-      s+=outlined(band,d,"#8E3A07",2.2)+`<polyline points="${ptsStr(band.slice(3,-3).map(([x,y])=>[x,y+5.5]))}" fill="none" stroke="${l}" stroke-width="2" stroke-linecap="round"/>`;
-      return `<g transform="translate(0 12) scale(1.35)">${s+stem(0,cy-R-10.5,2,cy-R-19,3.4)+leaf(2,cy-R-17,-25,22,11)}</g>`; }   /* drawn small, so it's scaled up to fill its square like the other fruit */
+      s+=outlined(band,d,"#8E3A07",2.2/K)+`<polyline points="${ptsStr(band.slice(3,-3).map(([x,y])=>[x,y+5.5]))}" fill="none" stroke="${l}" stroke-width="${(2/K).toFixed(2)}" stroke-linecap="round"/>`;
+      return `<g transform="translate(0 12) scale(${K})">${s+stem(0,cy-R-10.5,2,cy-R-19,3.4/K)+leaf(2,cy-R-17,-25,22,11)}</g>`; }   /* drawn small, so it's scaled up to fill its square like the other fruit */
     case "automaton": {   // the crab rave automaton: the box with its cams showing, a crank on the side, and a crab on the stage
       let s=wire([[34,16],[46,16],[46,4]],4.4,"#8D96A3")+`<circle cx="46" cy="2" r="4.4" fill="#E4E8EE" stroke="#8D96A3" stroke-width="1.8"/>`;
       s+=shadeBody([[-34,-2],[34,-2],[34,34],[-34,34]],f,d);
@@ -1673,7 +1751,8 @@ function buildTree(){
   bakeShadows(fruits.map(f=>f.p));
   fitBites(fruits.map(f=>f.p));
   fruitEls.forEach(a=>{ const load=()=>{ const im=a.querySelector(".tag-img"); if(im && !im.getAttribute("src")) im.src=im.dataset.src; };   /* the preview loads on first hover or focus */
-    a.addEventListener("pointerenter",load); a.addEventListener("focus",load); });
+    a.addEventListener("pointerenter",load); a.addEventListener("focus",load); hoverSwing(a); });
+  preloadTags();
   hasGrown=true;
   if(!animate){ fruitEls.forEach(e=>e.classList.add("budding","ripe")); revealControls(); return; }
   const ripeEnd=Math.max(...fruits.map(f=>(f.grow+.3)*SPD+.5));
@@ -1687,6 +1766,37 @@ function buildTree(){
   // once everything has grown, drop the animation so it never replays when the page is shown again
   const end=Math.max(...parts.map(pt=>pt.delay+pt.dur), 3*SPD)+.6;
   clearTimeout(growDone); growDone=setTimeout(finishGrowth, end*1000);
+}
+
+/* ---------- hover swing: the cursor pushes the fruit, which settles on its own (no loop, no snap back) ---------- */
+const swings=new Map(); let swingRaf=0, swingT=0, ptrX=null, ptrT=0, ptrVX=0, lastLit=0;
+addEventListener("pointermove",e=>{ if(e.pointerType!=="mouse") return; const t=performance.now(); if(ptrX!==null && t>ptrT) ptrVX=ptrVX*.5+((e.clientX-ptrX)/(t-ptrT))*.5; ptrX=e.clientX; ptrT=t; },{passive:true});
+function swingStep(now){
+  swingRaf=0; const n=swingT ? Math.max(1,Math.min(4,Math.round((now-swingT)/16.7))) : 1; swingT=now;   /* steps of 1/60 s, so it swings the same on 60 and 120 Hz screens */
+  swings.forEach((st,el)=>{ for(let i=0;i<n;i++){ st.v+=-st.a*.012; st.v*=.94; st.a=Math.max(-14,Math.min(14,st.a+st.v)); }
+    if(Math.abs(st.a)<.03 && Math.abs(st.v)<.03){ el.style.transform=""; swings.delete(el); } else el.style.transform=`rotate(${st.a.toFixed(2)}deg)`; });
+  if(swings.size) swingRaf=requestAnimationFrame(swingStep); else swingT=0;
+}
+function kick(el, dv){ if(reduceMotion || !el) return; const st=swings.get(el)||{a:0,v:0}; st.v=Math.max(-1.6,Math.min(1.6,st.v+dv)); swings.set(el,st); if(!swingRaf) swingRaf=requestAnimationFrame(swingStep); }
+function hoverSwing(a){
+  const sw=a.querySelector(".sway"); let lx=null, timer=0;
+  a.addEventListener("pointerenter",e=>{ if(e.pointerType!=="mouse") return;
+    const push=-ptrVX*1.1; kick(sw, Math.abs(push)<.35 ? (push<0?-.35:.35) : push);   /* enter from the left and it swings away to the right */
+    lx=e.clientX; clearTimeout(timer);
+    const wait=performance.now()-lastLit<350 ? 0 : 90;   /* once a tag is showing, moving to the next fruit swaps right away */
+    timer=setTimeout(()=>{ a.classList.add("lit"); lastLit=performance.now(); }, wait); });
+  a.addEventListener("pointermove",e=>{ if(e.pointerType!=="mouse" || lx===null) return; kick(sw, -(e.clientX-lx)*.05); lx=e.clientX; });
+  a.addEventListener("pointerleave",()=>{ clearTimeout(timer); lx=null; if(a.classList.contains("lit")) lastLit=performance.now(); a.classList.remove("lit"); kick(sw, -ptrVX*.6); });
+  a.addEventListener("click",()=>kick(sw,.5));   /* a tap or click gives it a nudge too */
+}
+/* the hover photos load quietly once the page has settled, so a tag never pops its photo in */
+let tagsPreloaded=false;
+function preloadTags(){
+  if(tagsPreloaded || touchOnly) return; tagsPreloaded=true;
+  const go=()=>{ const ims=[...document.querySelectorAll(".fruit .tag-img:not([src])")]; let i=0;
+    const next=()=>{ const im=ims[i++]; if(!im) return; if(!im.getAttribute("src")) im.src=im.dataset.src; window.requestIdleCallback ? requestIdleCallback(next,{timeout:1500}) : setTimeout(next,300); }; next(); };
+  const later=()=>setTimeout(go, 2500);
+  document.readyState==="complete" ? later() : addEventListener("load", later, {once:true});
 }
 
 /* ---------- soft fruit shadows, blurred once per fruit and cached ---------- */
@@ -1721,7 +1831,20 @@ function biteCrumbs(b, fill){
   return [[-7,14],[2,20],[9,11]].map(([side,fly])=>{ const x=b.E[0]+t[0]*side+b.n[0]*3, y=b.E[1]+t[1]*side+b.n[1]*3;
     return `<polygon class="crumb" style="--cx:${(b.n[0]*fly+t[0]*side*.6).toFixed(0)}px; --cy:${(b.n[1]*fly+t[1]*side*.6).toFixed(0)}px" points="${x.toFixed(1)},${y.toFixed(1)} ${(x+4).toFixed(1)},${(y+1).toFixed(1)} ${(x+2).toFixed(1)},${(y+4).toFixed(1)}" fill="${fill}"/>`; }).join("");
 }
-const biteCache={};
+const biteCache={}, biteFit={};
+/* plain fruit get an outline along the bite in their own outline color, so the bite reads as drawn on purpose
+   (featured fruit already have one: their gold outline follows the bitten shape). It's added on the first bite only. */
+const biteEdge=(b, ink)=>biteCircles(b).map(([x,y,r])=>`<polygon points="${ptsStr(circ(r,x,y,r>10?32:18))}" fill="none" stroke="${ink}" stroke-width="5.5" stroke-linejoin="round"/>`).join("");
+function addBiteEdge(a){
+  const b=biteFit[a.dataset.id]; if(!b || a.classList.contains("feat") || a.querySelector(".biteedge")) return;
+  const p=treeItems.find(x=>x.id===a.dataset.id), g=a.querySelector(`g[mask="url(#bite-${a.dataset.id})"]`); if(!p || !g) return;
+  const ink=hexMix(b.ink || CATS[p.category].deep, "#24140C", .16), NS="http://www.w3.org/2000/svg";
+  const wrap=document.createElementNS(NS,"g");
+  wrap.innerHTML=`<mask id="sil-${p.id}" maskUnits="userSpaceOnUse" x="-90" y="-95" width="180" height="190" style="mask-type:alpha">${fruitInner(p)}</mask>`
+    +`<g mask="url(#sil-${p.id})"><g class="bitemark biteedge" style="${biteOrigin(b)}">${biteEdge(b,ink)}</g></g>`;
+  g.appendChild(wrap);
+  getComputedStyle(wrap.querySelector(".biteedge")).transform;   // settle it at scale(0) first, so it grows with the bite
+}
 function findBite(p){   // draw the fruit once, find its solid body (thin wires and leaves don't count), and walk out to its edge
   return new Promise(res=>{ const img=new Image(), S=2, N=240;
     img.onload=()=>{ try{
@@ -1742,7 +1865,13 @@ function findBite(p){   // draw the fruit once, find its solid body (thin wires 
         if(e>=r+10) continue;   // still inside after the body ended: a leaf or stem is in the way, so try another direction
         let best=null, bd=9;
         for(let d=e-24; d<=e+12; d+=1){ const E=[C[0]+u[0]*d, C[1]+u[1]*d], f=Math.abs(frac(E,u)-.48); if(f<bd){ bd=f; best=E; } }
-        return res({E:best, n:u, D:11});
+        /* the bite's edge gets the fruit's own outline color: sample just inside the edge, around where the bite lands */
+        let rr=0, gg=0, bb=0, k=0;
+        for(const dt of [-12,-6,0,6,12]){ const t=(deg+dt)*Math.PI/180, v=[Math.cos(t), Math.sin(t)]; let q=0; while(q<80 && op(C[0]+v[0]*q, C[1]+v[1]*q)) q+=.5;
+          const j=Math.round((C[0]+v[0]*(q-1.3)+60)*S), i=Math.round((C[1]+v[1]*(q-1.3)+64)*S), o=(i*N+j)*4;
+          if(j>=0&&j<N&&i>=0&&i<N&&A[o+3]>200){ rr+=A[o]; gg+=A[o+1]; bb+=A[o+2]; k++; } }
+        const ink=k ? "#"+[rr,gg,bb].map(c=>Math.round(c/k).toString(16).padStart(2,"0")).join("") : null;
+        return res({E:best, n:u, D:11, ink});
       }
       res(null);
     }catch(err){ res(null); } };
@@ -1751,13 +1880,26 @@ function findBite(p){   // draw the fruit once, find its solid body (thin wires 
   });
 }
 function fitBites(list){
-  list.forEach(p=>{ (biteCache[p.id] ||= findBite(p)).then(b=>{ if(!b) return; const c=CATS[p.category];
+  list.forEach(p=>{ (biteCache[p.id] ||= findBite(p)).then(b=>{ if(!b) return; const c=CATS[p.category]; biteFit[p.id]=b;
     document.querySelectorAll(`.fruit[data-id="${p.id}"]`).forEach(a=>{
-      const m=a.querySelector(".bitemark"), cr=a.querySelector(".crumbs");
+      const m=a.querySelector(".bitemark"), cr=a.querySelector(".crumbs"); a.querySelector(".biteedge")?.parentNode.parentNode.remove();
       m.setAttribute("style",biteOrigin(b)); m.innerHTML=biteShape(b,"#000");
       cr.innerHTML=biteCrumbs(b,c.fill);
     }); }); });
 }
+
+/* ---------- phones: the fruit nearest the middle of the screen shows its tag, so you can read the tree by scrolling ---------- */
+let focusRAF=0;
+function focusFruit(){
+  focusRAF=0;
+  if(!touchOnly || curPage!=="tree" || !$("#case").hidden || introOn) return;
+  const mid=innerHeight*.42; let best=null, bd=Infinity;   // a little above center, since the tag hangs below its fruit
+  document.querySelectorAll("#treeWrap .fruit:not(.dim)").forEach(f=>{ const r=f.querySelector(".ico").getBoundingClientRect(); if(!r.height) return; const d=Math.abs(r.top+r.height/2-mid); if(d<bd){ bd=d; best=f; } });
+  if(bd>innerHeight*.3) best=null;
+  document.querySelectorAll("#treeWrap .fruit.peek").forEach(f=>{ if(f!==best && !f.classList.contains("bite")) f.classList.remove("peek"); });
+  if(best) best.classList.add("peek");
+}
+if(touchOnly) addEventListener("scroll", ()=>{ if(!focusRAF) focusRAF=requestAnimationFrame(focusFruit); }, {passive:true});
 
 /* ---------- bite, then open; or shake the tree ---------- */
 $("#treeWrap").addEventListener("click", e=>{
@@ -1766,16 +1908,16 @@ $("#treeWrap").addEventListener("click", e=>{
   if(a){
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0) return;
     e.preventDefault();
-    if(touchOnly && !a.classList.contains("peek")){ a.classList.add("peek"); return; }   // first tap peeks at the tag
-    a.classList.remove("peek");
-    if(a.dataset.id==="art"){ if(reduceMotion){ location.hash="art"; return; } a.classList.add("bite"); setTimeout(()=>{ location.hash="art"; }, 360); return; }
-    if(reduceMotion){ location.hash=a.dataset.id; return; }
-    a.classList.add("bite");
+    if(touchOnly) a.classList.add("peek");   // one tap opens; on phones the tag shows during the bite so you see what you picked
+    if(reduceMotion){ a.classList.remove("peek"); location.hash=a.dataset.id; return; }
+    if(a.dataset.id==="art"){ addBiteEdge(a); a.classList.add("bite"); setTimeout(()=>{ a.classList.remove("peek"); location.hash="art"; }, 360); return; }
+    addBiteEdge(a); a.classList.add("bite");
     setTimeout(()=>{
       const ico=a.querySelector(".ico"), rect=ico.getBoundingClientRect();
       const fly=document.createElement("div"); fly.className="fruit ripe budding flyer";
       fly.style.left=rect.left+"px"; fly.style.top=rect.top+"px"; fly.appendChild(cloneIco(ico));
       document.body.appendChild(fly); pendingFly={el:fly, rect};
+      a.classList.remove("peek");
       location.hash=a.dataset.id;
     }, 360);
     return;
@@ -1791,17 +1933,53 @@ let active=null;
 function buildKey(){   // index tabs: all, featured, then each section, with counts
   const bar=$("#keyBar"), items=treeItems.filter(p=>!p.isArtFruit);
   const count=k=>k==="featured" ? items.filter(p=>FEATURED.includes(p.id)).length : items.filter(p=>p.category===k||(p.also||[]).includes(k)).length;
-  const tab=(k,label,dot,c,cd,ink)=>`<button class="key-btn" type="button" data-cat="${k}" aria-pressed="false" style="--c:${c}; --cd:${cd}; --ink:${ink}">${dot}<span class="lbl">${label}</span><span class="n">${count(k)}</span></button>`;
-  bar.innerHTML=`<button class="key-btn all" type="button" data-cat="" aria-pressed="true" style="--c:var(--brown); --cd:#2B1E08; --ink:#FFF4DA"><span class="lbl">all</span><span class="n">${items.length}</span></button>`
-    +tab("featured","featured",`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="33" fill="none" stroke="var(--gold)" stroke-width="16"/></svg>`,"#F2B705","#C98F00","#3E2A0C")
-    +Object.entries(CATS).filter(([k])=>k!=="art").map(([k,c])=>tab(k,esc(c.label).toLowerCase(),dotSwatch(k),c.fill,c.deep,"#FFFBF2")).join("");
-  bar.addEventListener("click", e=>{ const b=e.target.closest(".key-btn"); if(!b) return; const k=b.dataset.cat||null; active=(k===null||active===k)?null:k; applyFilter(); });
+  const oct=(r,x=0,y=0)=>{ const P=[]; for(let k=0;k<8;k++){ const a=Math.PI/8+k*Math.PI/4; P.push([x+r*Math.cos(a), y+r*Math.sin(a)]); } return ptsStr(P); };
+  const fruit=(k,c,d)=> k==="" ? `<polygon points="${oct(4.6,-3.8,-3)}" fill="${CATS.physical.fill}" stroke="${CATS.physical.deep}" stroke-width="1.6" stroke-linejoin="round"/><polygon points="${oct(4.6,3.8,-3)}" fill="${CATS.uiux.fill}" stroke="${CATS.uiux.deep}" stroke-width="1.6" stroke-linejoin="round"/><polygon points="${oct(4.6,0,3.4)}" fill="${CATS.science.fill}" stroke="${CATS.science.deep}" stroke-width="1.6" stroke-linejoin="round"/>`
+    : k==="featured" ? `<polygon points="${oct(7.6)}" fill="none" stroke="${c}" stroke-width="3.6" stroke-linejoin="round"/>`
+    : `<polygon points="${oct(8.4)}" fill="${c}" stroke="${d}" stroke-width="2" stroke-linejoin="round"/><polygon points="-4.8,-4 -1.6,-7.2 1.6,-7.2 -2.4,-4.8" fill="#FFFBF2" opacity=".55"/>`;
+  /* each row: a small bud that ripens into its section's fruit when picked */
+  const row=(k,label,c,d,n)=>`<button class="key-btn${k?"":" all"}" type="button" data-cat="${k}" aria-pressed="${k?"false":"true"}" data-n="${n}" style="--c:${c}; --cd:${d}">
+      <svg class="bud" viewBox="-14 -14 28 28" aria-hidden="true"><g class="peek"><g class="ripe">${fruit(k,c,d)}<polygon points="1,-8 7.5,-12 6,-7" fill="#2FA049"/></g></g></svg>
+      <span class="lbl">${label}</span><span class="n">${n}</span></button>`;
+  bar.innerHTML=`<p class="nb-head" aria-hidden="true">filter here</p>`
+    +row("","all","var(--brown)","#4B3129",items.length)
+    +row("featured","featured","#F2B705","#9A6E00",count("featured"))
+    +Object.entries(CATS).filter(([k])=>k!=="art").map(([k,c])=>row(k,esc(c.label).toLowerCase(),c.fill,c.deep,count(k))).join("")
+    +`<span class="nb-ribbon" aria-hidden="true"><b></b></span><span class="nb-ghost" aria-hidden="true"><b></b></span>`;
+  bar.addEventListener("click", e=>{ const b=e.target.closest(".key-btn"); if(!b) return; const k=b.dataset.cat||null; active=(k===null||active===k)?null:k; applyFilter(true); ghost(null); });
+  /* hovering (or focusing) a row shows a hatched ghost of its ribbon; the real ribbon only moves on a click */
+  bar.querySelectorAll(".key-btn").forEach(b=>{ b.addEventListener("pointerenter",()=>ghost(b)); b.addEventListener("focus",()=>ghost(b)); b.addEventListener("pointerleave",()=>ghost(null)); b.addEventListener("blur",()=>ghost(null)); });
+  setRibbon(bar.querySelector(".key-btn.all"));
 }
-function applyFilter(){
+/* the ribbon: as long as the section's count, in its color, with the count on its tip */
+const ribbonLen=n=>(30+n*11)+"px";
+const ribbonColor=k=> k==="" ? "#8A5A2B" : k==="featured" ? "#F2B705" : CATS[k].fill;
+function setRibbon(b, pull){
+  const r=$("#keyBar .nb-ribbon"); if(!r || !b) return;
+  const n=+b.dataset.n, k=b.dataset.cat;
+  r.style.setProperty("--len",ribbonLen(n));
+  r.style.setProperty("--rc", ribbonColor(k));
+  r.style.setProperty("--rt", k==="featured" ? "#5A4000" : "#FFFBF2");
+  r.querySelector("b").textContent=n;
+  if(pull){ r.classList.remove("pull"); void r.offsetWidth; r.classList.add("pull"); }
+}
+/* the ghost: a hatched preview of a row's ribbon, shown while hovering any row but the picked one */
+function ghost(b){
+  const bar=$("#keyBar"), g=bar && bar.querySelector(".nb-ghost"); if(!g) return;
+  const on=!!b && b.getAttribute("aria-pressed")!=="true";
+  bar.classList.toggle("previewing", on); if(!on) return;
+  const k=b.dataset.cat, n=+b.dataset.n;
+  g.style.setProperty("--glen",ribbonLen(n)); g.style.setProperty("--gc",ribbonColor(k));
+  g.style.setProperty("--gt", k==="" ? "#4B3129" : k==="featured" ? "#7A5600" : CATS[k].deep);
+  g.querySelector("b").textContent=n;
+}
+function applyFilter(pull){
   const bar=$("#keyBar");
   active ? bar.setAttribute("data-active","") : bar.removeAttribute("data-active");
   const clr=bar.querySelector(".key-clear"); if(clr){ clr.tabIndex=active?0:-1; clr.setAttribute("aria-hidden",String(!active)); }
   bar.querySelectorAll(".key-btn").forEach(b=>b.setAttribute("aria-pressed", String(active ? b.dataset.cat===active : b.dataset.cat==="")));
+  setRibbon(bar.querySelector(`.key-btn[data-cat="${active||""}"]`), pull);
+  if(touchOnly) requestAnimationFrame(focusFruit);
   document.querySelectorAll(".fruit").forEach(f=>{ const dim=!!active && (active==="featured" ? !f.classList.contains("feat") : (f.dataset.cat!==active && !f.dataset.also.split(" ").includes(active))); f.classList.toggle("dim",dim); dim?f.setAttribute("tabindex","-1"):f.removeAttribute("tabindex"); });
 }
 
@@ -1821,6 +1999,23 @@ function buildArt(){
 }
 
 /* ---------- case study ---------- */
+/* "next project": only for a window opened from every project. It follows what comes next on that page:
+   the featured tiles in order, then the section lists, wrapping back to the top */
+let caseFromWork=false, caseSeq=-1, workClick=null;
+const workSeq=()=>[...document.querySelectorAll('#picks a.pick, #groups a[href^="#"]')].map(a=>a.getAttribute("href").slice(1)).filter(id=>PROJECTS.some(x=>x.id===id && !isArt(x)));
+document.addEventListener("click", e=>{ const a=e.target.closest('[data-page="work"] a[href^="#"]'); if(a) workClick=a; }, true);
+function seqStart(id){   // where on the page this window was opened from: a featured tile, or a row in the lists
+  const seq=workSeq(), fromPick=workClick && workClick.closest("#picks") && workClick.getAttribute("href")==="#"+id;
+  const nPicks=document.querySelectorAll("#picks a.pick").length;
+  const i=fromPick ? seq.indexOf(id) : seq.indexOf(id, nPicks);
+  return i>=0 ? i : seq.indexOf(id);
+}
+function nextCard(p){
+  if(!caseFromWork) return "";
+  const seq=workSeq(); if(caseSeq<0 || seq[caseSeq]!==p.id || seq.length<2) return "";
+  const j=(caseSeq+1)%seq.length, n=PROJECTS.find(x=>x.id===seq[j]), c=CATS[n.category];
+  return `<a class="cs-next" href="#${n.id}" data-seq="${j}" style="--cc:${c.fill}"><span class="nx-lab">next project<i aria-hidden="true">→</i></span><span class="nx-t">${smallFruit(n)}<b>${esc(n.title)}</b></span><span class="nx-s">${esc(secLabel(n))} · ${esc(n.when)}</span></a>`;
+}
 function renderCase(p){
   const c=CATS[p.category], i=byDate.indexOf(p), older=byDate[i-1], newer=byDate[i+1];
   const sec=(s,k)=>{
@@ -1865,7 +2060,7 @@ function renderCase(p){
   $("#case").innerHTML=`<div class="win" role="dialog" aria-modal="true" aria-labelledby="caseTitle" tabindex="-1">${bar}<div class="win-body">
     <header class="cs-hero"><div class="wrap">
       <div class="cs-grid">
-        <div>
+        <div class="cs-copy">
           <h1 id="caseTitle">${esc(p.title)}</h1>
           <p class="cs-sub">${esc(p.summary)}</p>
           <dl class="facts">
@@ -1886,6 +2081,7 @@ function renderCase(p){
         </div>
       </div>
       ${gal}
+      ${nextCard(p)}
       <p class="cs-end"><a class="btn btn-green" href="#tree">back to the tree</a><a class="btn btn-cream" href="#work">see every project</a></p>
     </div></div></div>`;
   document.title=`${p.title.toLowerCase()} — bryan q. nguyen`;
@@ -1896,7 +2092,7 @@ function renderCase(p){
 const SLICE=[
   ["design","major","Design major focused on physical design, manufacturing, and the climate."],
   ["physics","minor","Physics minor, plus research on cleaning up wastewater."],
-  ["art","","Into all forms of art, especially mediums like sketching, painting, film, and fashion."],
+  ["art","","Into all forms of art, especially mediums like sketching, painting, and film."],
   ["engineering","","Into engineering: prototypes, mechanisms, and making things by hand."],
   ["sustainability","","Into sustainability, and designing for the planet."],
   ["silliness","& impact","Into making an impact, and silliness."]
@@ -2049,7 +2245,7 @@ function produceScale(p, c){
     ${poly(circ(6,cx,236,16),metalD)}
     <g class="scale-pan">
       ${chain(118,392)}${chain(322,392)}${chain(176,394)}${chain(264,394)}
-      <g class="cs-fruit" transform="translate(${FRUIT_AT[0]} ${FRUIT_AT[1]}) scale(${FRUIT_AT[2]})">${fruitInner(p)}</g>
+      <g class="cs-fruit" transform="translate(${FRUIT_AT[0]} ${FRUIT_AT[1]}) scale(${FRUIT_AT[2]})"><g class="cs-squash">${fruitInner(p)}</g></g>
       ${poly([[104,390],[336,390],[318,424],[290,436],[150,436],[122,424]],metal)}
       ${poly([[104,390],[336,390],[332,400],[108,400]],metalD)}
     </g>`;
@@ -2074,18 +2270,23 @@ function flyIn(){
   if(!pendingFly) return;
   const {el, rect}=pendingFly; pendingFly=null;
   const g=$("#case .cs-fruit"); if(!g){ el.remove(); return; }
-  const svg=g.ownerSVGElement, m=svg.getScreenCTM();
-  const p0=svg.createSVGPoint(); p0.x=FRUIT_AT[0]-60*FRUIT_AT[2]; p0.y=FRUIT_AT[1]-64*FRUIT_AT[2];
-  const p1=svg.createSVGPoint(); p1.x=FRUIT_AT[0]+60*FRUIT_AT[2]; p1.y=FRUIT_AT[1]+56*FRUIT_AT[2];
-  const a=p0.matrixTransform(m), b=p1.matrixTransform(m);
-  const s=(b.x-a.x)/rect.width;
   g.classList.add("hide");
-  const anim=el.animate([
-    {transform:"translate(0,0) scale(1) rotate(0deg)"},
-    {transform:`translate(${(a.x-rect.left)*.5}px, ${(a.y-rect.top)*.5-60}px) scale(${(1+s)/2}) rotate(-12deg)`, offset:.55},
-    {transform:`translate(${a.x-rect.left}px, ${a.y-rect.top}px) scale(${s}) rotate(0deg)`}
-  ], {duration:650, easing:"cubic-bezier(.45,0,.2,1)"});
-  anim.onfinish=()=>{ g.classList.remove("hide"); el.remove(); weigh(); };
+  const hero=$("#case .cs-hero");   /* the summary and facts fade down into place while the fruit flies */
+  if(hero && !reduceMotion){ hero.classList.add("wipe"); setTimeout(()=>hero.classList.remove("wipe"), 1800); }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{   /* wait for the window's first frame, then measure and fly */
+    const to=caseFruitRect(); if(!to){ g.classList.remove("hide"); el.remove(); return; }
+    toss(el, 0, 0, 1, to.left-rect.left, to.top-rect.top, to.width/rect.width, -10, 720)
+      .onfinish=()=>{ g.classList.remove("hide"); el.remove(); weigh(); };
+  }));
+}
+/* a toss from one spot to another: it rises and slows to the top of its arc, then falls and speeds up, so it lands with weight */
+function toss(el, x0, y0, s0, x1, y1, s1, spin, ms){
+  const apex=Math.min(y0,y1)-Math.max(56, Math.abs(x1-x0)*.12);
+  return el.animate([
+    {transform:`translate(${x0}px, ${y0}px) scale(${s0}) rotate(0deg)`, easing:"cubic-bezier(.25,.6,.45,1)"},
+    {transform:`translate(${x0+(x1-x0)*.5}px, ${apex}px) scale(${s0+(s1-s0)*.55}) rotate(${spin}deg)`, offset:.48, easing:"cubic-bezier(.55,0,.85,.55)"},
+    {transform:`translate(${x1}px, ${y1}px) scale(${s1}) rotate(0deg)`}
+  ], {duration:ms});
 }
 
 
@@ -2128,10 +2329,9 @@ function starSticker(cx=26, cy=-24, R=13){
 function buildPicks(){
   const items=FEATURED.map(id=>PROJECTS.find(p=>p.id===id)).filter(Boolean);
   $("#picks").innerHTML=
-    items.map(p=>`<a class="pick" href="#${p.id}">${smallFruit(p)}<span>${esc(PICK_LABEL[p.id]||p.title)}</span><span class="m">${esc(CATS[p.category].label)} · ${esc(yearLabel(p))}</span></a>`).join("");
+    items.map((p,k)=>{ const im=(p.hero&&p.hero.src)?p.hero:(p.video&&p.video.thumb);   /* the photo is decorative here: the tile's text names the project */
+      return `<a class="pick" href="#${p.id}"><span class="ph">${im?`<img src="${im.src}" alt="" width="${im.w}" height="${im.h}" loading="lazy" decoding="async">`:""}${smallFruit(p)}</span><span>${esc(PICK_LABEL[p.id]||p.title)}</span><span class="m">${esc(CATS[p.category].label)} · ${esc(yearLabel(p))}</span></a>`; }).join("");
 }
-
-
 /* ---------- staged reveal: the tree grows first, then the controls arrive ---------- */
 let revealTimer=null;
 function revealControls(){ clearTimeout(revealTimer); $(".orchard").classList.remove("hold"); }
@@ -2456,6 +2656,8 @@ function closeCase(){
   else { history.replaceState(null,"",location.pathname+location.search+"#tree"); route(); }
 }
 $("#case").addEventListener("click", e=>{
+  const nx=e.target.closest(".cs-next");
+  if(nx && !e.metaKey && !e.ctrlKey){ e.preventDefault(); caseSeq=+nx.dataset.seq; history.replaceState(null,"",nx.getAttribute("href")); route(); return; }   // swaps in place, so closing still returns to every project
   if(e.target.closest('a[href^="#"]')){ followLink=true; return; }   // a link inside the window (like "see every project") goes where it says
   if(e.target===e.currentTarget || e.target.closest(".win-close")) closeCase();
 });
@@ -2472,7 +2674,7 @@ function route(){
 function routeInner(h,p){
   if(p){ finishGrowth(); if(introOn) endIntro(true); revealControls();
     if(!curPage) showPage("tree");   // opened straight from a link: the tree sits behind the window
-    if($("#case").hidden){ caseOpener=document.activeElement; caseScrollY=scrollY; followLink=false; caseFromHome=routedOnce && !PROJECTS.some(x=>x.id===prevHash); }
+    if($("#case").hidden){ caseOpener=document.activeElement; caseScrollY=scrollY; followLink=false; caseFromHome=routedOnce && !PROJECTS.some(x=>x.id===prevHash); caseFromWork=curPage==="work"; caseSeq=caseFromWork ? seqStart(p.id) : -1; }
     renderCase(p); openWindow(); setupCarousels($("#case")); arrangeCase($("#case")); currentCase=p.id; if(pendingFly) flyIn(); else weigh(); }
   else{
     const leaving=!$("#case").hidden ? currentCase : null;
@@ -2545,11 +2747,7 @@ function flyBack(id, from){
   fly.style.left=to.left+"px"; fly.style.top=to.top+"px"; fly.appendChild(cloneIco(ico));
   document.body.appendChild(fly); ico.style.visibility="hidden";
   const dx=from.left-to.left, dy=from.top-to.top;
-  fly.animate([
-    {transform:`translate(${dx}px, ${dy}px) scale(${s})`},
-    {transform:`translate(${dx*.5}px, ${dy*.5-70}px) scale(${(1+s)/2}) rotate(10deg)`, offset:.5},
-    {transform:"translate(0,0) scale(1)"}
-  ], {duration:700, easing:"cubic-bezier(.45,0,.2,1)"}).onfinish=()=>{ ico.style.visibility=""; fly.remove();
+  toss(fly, dx, dy, s, 0, 0, 1, 10, 720).onfinish=()=>{ ico.style.visibility=""; fly.remove();
     el.querySelector(".sway")?.animate([{transform:"rotate(0)"},{transform:"rotate(10deg)"},{transform:"rotate(-6deg)"},{transform:"rotate(0)"}],{duration:600, easing:"ease-out"}); };
 }
 
@@ -2592,7 +2790,7 @@ window.addEventListener("hashchange", route);
     if(!v){ ["--tx","--ty","--rx","--ry"].forEach(k=>root.removeProperty(k)); tx=ty=0; running=false; }
   }
   btn.addEventListener("click",()=>{ chosen=true; set(!on); try{ localStorage.setItem("bqn-depth",on?"on":"off"); }catch(e){} });
-  const place=()=>{ btn.hidden=treeEl.offsetParent===null; const away=footSeen; btn.classList.toggle("away",away); btn.inert=away; };
+  const place=()=>{ btn.hidden=treeEl.offsetParent===null || !caseEl.hidden; const away=footSeen; btn.classList.toggle("away",away); btn.inert=away; };
   new IntersectionObserver(es=>{ footSeen=es[0].isIntersecting; place(); }).observe(document.getElementById("contact"));
   addEventListener("hashchange",()=>{ place(); setTimeout(place,60); });
   set(on); place();
