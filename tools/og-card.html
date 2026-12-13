@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>og card</title>
+<!-- The link preview card (images/og-card.png): the sun, Bryan's name and tagline on the left, and the real tree from the site,
+     zoomed out, on the right. Render it with headless Chrome while the local server runs:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=15000 --screenshot=og.png http://localhost:8000/tools/og-card.html -->
+<style>
+@font-face{font-family:"Jost"; font-weight:400 800; src:url(../fonts/jost-latin.woff2) format("woff2")}
+html,body{margin:0; background:#FFFBF2; overflow:hidden}
+#card{position:fixed!important; left:0; top:0}
+#card{position:relative; width:1200px; height:630px; overflow:clip; background:#FFFBF2; font-family:"Jost", sans-serif; color:#3E2A0C}
+.copy{position:absolute; left:84px; top:140px; width:640px; z-index:2}
+.copy .sun{width:118px; height:118px; display:block; margin:0 0 18px -8px}
+  .copy h1{margin:0; font:800 80px/.95 "Jost"; color:#F58A1A; letter-spacing:-.015em; white-space:nowrap; text-shadow:.035em .045em 0 #4B3129}
+.copy p{margin:22px 0 0; font:600 31px/1.25 "Jost"; color:#3E2A0C; max-width:520px}
+.copy .url{margin-top:26px; font:700 26px "Jost"; color:#0E6B2E}
+.ground{position:absolute; left:0; right:0; bottom:0; height:40px; background:#0C7A34; z-index:1}
+#site{position:absolute; left:0; top:0; width:2400px; height:2700px; border:0; transform-origin:0 0; visibility:hidden}
+</style>
+</head>
+<body>
+<div id="card">
+  <div class="copy">
+    <svg class="sun" id="sun" viewBox="-50 -50 100 100"></svg>
+    <h1>bryan q. nguyen</h1>
+    <p>designing fun, useful things for people and the planet!</p>
+    <div class="url">bryanqnguyen.com</div>
+  </div>
+  <iframe id="site" src="../index.html#tree" scrolling="no"></iframe>
+  <svg id="grass" viewBox="0 0 1200 630" style="position:absolute; inset:0; z-index:1; pointer-events:none"></svg>
+  <div class="ground"></div>
+</div>
+<script>
+const site=document.getElementById("site");
+site.addEventListener("load", ()=>setTimeout(build, 900));
+/* a leaf the way they grow: from a point on the branch, angled off it to alternating sides (sometimes in pairs), sagging a little,
+   in a few sizes and three close greens */
+const LEAF_GREENS=[["#119636","#1E6B3A"],["#2AA748","#17783A"],["#0D8A32","#185C30"]];
+function cardLeaf(h,k,hooks,fruits,r,rand){
+  const W=site.contentWindow;
+  if(rand()<.3) return "";
+  if(fruits.some(f=>Math.hypot(f.fx-h[0],f.fy-h[1])<r*1.25)) return "";
+  const near=p=>p && Math.hypot(p[0]-h[0],p[1]-h[1])<40;
+  const nb=hooks[k+1], pv=hooks[k-1];
+  let dir=-90;   // along the branch, toward its tip
+  if(near(nb)) dir=Math.atan2(nb[1]-h[1],nb[0]-h[0])*180/Math.PI;
+  else if(near(pv)) dir=Math.atan2(h[1]-pv[1],h[0]-pv[0])*180/Math.PI;
+  const sag=(a,amt)=>{ let d=((90-a+540)%360)-180; return a+d*amt; };   // pull a little toward hanging down
+  let out=""; const n=rand()<.4?2:1;
+  for(let i=0;i<n;i++){
+    const side=rand()<.75 ? ((((k>>1)+i)%2)?1:-1) : (rand()<.5?1:-1);   // mostly alternating, not always
+    const a=sag(dir+side*(18+rand()*80)+(rand()-.5)*40, rand()*.45);   // anywhere from close along the branch to straight out, some sagging more
+    const tiny=rand()<.25, L=tiny ? 16+rand()*10 : 30+rand()*28, Wd=L*(.42+rand()*.16);
+    const [c1,c2]=LEAF_GREENS[Math.floor(rand()*LEAF_GREENS.length)];
+    out+=`<g class="leaf" style="--delay:0s">${W.leaf2(h[0],h[1],a,L,Wd,c1,c2)}</g>`;
+  }
+  return out;
+}
+function build(){
+  const W=site.contentWindow, D=W.document;
+  // the sun logo: reuse the page's favicon drawing
+  const fav=D.querySelector('link[rel="icon"][type="image/svg+xml"]').href;
+  document.getElementById("sun").innerHTML=decodeURIComponent(fav.split(",")[1]).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
+  // show only the grown tree: no header, name, filter, year lines, tags or page backgrounds
+  try{ W.skipIntro(); }catch(e){}
+  const st=D.createElement("style");
+  st.textContent=`html,body,.sky-zone,.lower,#home{background:transparent!important}
+    .bar,header,.hero,.key,.hint-m,.glow,footer,.lower,.depth-tog,.tree-svg .ring,.tree-svg .yr,.fruit .tag,.fruit .string,.ground{visibility:hidden!important}
+    *{transition:none!important; animation-duration:0s!important}
+    #treeWrap{width:1000px!important; max-width:none!important} .blade{visibility:hidden!important} #home,.orchard,.sky-zone{overflow:visible!important}`;
+  D.head.appendChild(st);
+  // lay the tree out wider than the site does, so it reads shorter and fuller at card size
+  // and pack the fruit closer together vertically, so several share a height and the tree comes out short
+  try{
+    // no dragonfruit (and so no sapling) on the card
+    W.eval('treeItems.splice(treeItems.findIndex(p=>p.isArtFruit),1)');
+    const rep=[["step=small?136:114","step=small?136:72"], ["extra=small?44:50","extra=small?44:14"],
+      // no sapling
+      ["add([r2,[r2[0]-6,r2[1]-80],r2t], small?30:52, small?18:30, .3, .6);",""],
+      ["add([[r2t[0],r2t[1]+30],[r2t[0]-W*.035,r2t[1]-24]], small?12:20, small?7:11, .8, .3);",""],
+      ["hooks.push(...pointsAlong([r2,r2t],30).slice(2));",""],
+      ["first.fx=r2t[0]-(small?4:8); first.sapling=true;",""],
+    ];
+    let src=W.buildTree.toString();
+    rep.forEach(([a,b])=>{ if(!src.includes(a)) console.log("og patch missed: "+a); src=src.replace(a,b); });
+    // more leaves, so the tree looks alive at card size, drawn by cardLeaf below
+    const leafBlock=/hooks\.forEach\(\(h,k\)=>\{\s*if\(k%4\) return;[\s\S]*?\n  \}\);/;
+    if(!leafBlock.test(src)) console.log("og patch missed: leaves");
+    src=src.replace(leafBlock, "hooks.forEach((h,k)=>{ const s=cardLeaf(h,k,hooks,fruits,r,rand); if(s) leaves.push(s); });");
+    W.cardLeaf=cardLeaf;
+    W.eval(src);
+    W.buildTree(); W.finishGrowth && W.finishGrowth();
+  }catch(e){ console.log(e); }
+  setTimeout(()=>{
+    W.scrollTo(0,0);
+    const t=D.querySelector("#treeWrap").getBoundingClientRect();
+    // fit the tree's height between the top of the card and the grass
+    const bottom=630-40+24, s=Math.min((bottom-34)/t.height, 430/t.width), top=bottom-t.height*s;   // fit the right side, never past the name
+    const right=1200-50;
+    site.style.transform=`scale(${s})`;
+    site.style.left=(right - (t.left+t.width)*s)+"px";
+    site.style.top=(top - t.top*s)+"px";
+    site.style.visibility="visible"; scrollTo(0,0);
+    // grass the whole width of the card, drawn like the site's blades (two greens, leaning a little), skipping the trunk
+    const trunkX=parseFloat(site.style.left)+(t.left+t.width*.43)*s;
+    let g="", x=-6, k=7; const rnd=()=>{ k=(k*16807)%2147483647; return k/2147483647; };
+    while(x<1210){
+      if(Math.abs(x-trunkX)>16){ const h=16+rnd()*32, w=4.5+rnd()*3, lean=(rnd()-.5)*w*1.6, y=630-40;
+        g+=`<polygon points="${x},${y} ${x+w},${y} ${x+w*.5+lean},${y-h}" fill="${rnd()<.5?"#16A83D":"#0C8A31"}"/>`; }
+      x+=7+rnd()*9;
+    }
+    document.getElementById("grass").innerHTML=g;
+    document.body.dataset.ready="1";
+  }, 2500);
+}
+</script>
+</body>
+</html>
