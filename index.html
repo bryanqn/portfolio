@@ -1934,17 +1934,29 @@ function fitBites(list){
     }); }); });
 }
 
-/* ---------- phones: a finger resting on a fruit shows its tag (the stand-in for hover), even while it scrolls past;
-   lifting the finger lets the tag linger a moment, then it tucks away. A tap still opens the project. ---------- */
+/* ---------- phones: a finger works like the cursor. Resting on a fruit shows its tag (the stand-in for hover); dragging
+   swings the fruit it passes over, pushed away from the side the finger comes from (faster drags push harder), and that
+   fruit's tag shows, even while the page scrolls. Lifting the finger lets the tag linger a moment, then it tucks away.
+   Touch events keep coming during a scroll (pointer events stop), so the swing follows the finger the whole way. A tap
+   still opens the project. Only the fruit itself catches the finger, never its tag. ---------- */
 let peekTimer=0;
 if(touchOnly){
+  let fx=null, fy=null, under=null, raf=0, pt=null;
+  const fruitAt=(x,y)=>{ const ico=document.elementFromPoint(x,y)?.closest("#treeWrap .fruit .ico"), f=ico?.closest(".fruit"); return f && !f.classList.contains("dim") ? f : null; };
+  const show=f=>{ clearTimeout(peekTimer); document.querySelectorAll("#treeWrap .fruit.peek").forEach(x=>{ if(x!==f && !x.classList.contains("bite")) x.classList.remove("peek"); }); f.classList.add("peek"); };
   $("#treeWrap").addEventListener("touchstart", e=>{
-    const f=e.target.closest(".fruit"); if(!f || f.classList.contains("dim") || introOn) return;
-    clearTimeout(peekTimer);
-    document.querySelectorAll("#treeWrap .fruit.peek").forEach(x=>{ if(x!==f && !x.classList.contains("bite")) x.classList.remove("peek"); });
-    f.classList.add("peek");
+    if(introOn || e.touches.length>1) return;
+    fx=e.touches[0].clientX; fy=e.touches[0].clientY; under=fruitAt(fx,fy); if(under) show(under);
   }, {passive:true});
-  const tuck=()=>{ clearTimeout(peekTimer); peekTimer=setTimeout(()=>document.querySelectorAll("#treeWrap .fruit.peek:not(.bite)").forEach(x=>x.classList.remove("peek")), 600); };
+  const follow=()=>{ raf=0; if(!pt || fx===null) return;
+    const {x,y}=pt, dx=x-fx, dy=y-fy, f=fruitAt(x,y);
+    if(f && f!==under){   // the finger reaches a new fruit: it swings away from the side the finger came from
+      const r=f.querySelector(".ico").getBoundingClientRect(), side=x<r.left+r.width/2 ? -1 : 1;
+      kick(f.querySelector(".sway"), side*(.35+Math.min(1,Math.hypot(dx,dy)*.03)) - dx*.04); show(f);
+    } else if(f) kick(f.querySelector(".sway"), -dx*.05);   // dragging sideways across it pushes it along, like the cursor
+    under=f; fx=x; fy=y; };
+  addEventListener("touchmove", e=>{ if(fx===null || e.touches.length>1) return; pt={x:e.touches[0].clientX, y:e.touches[0].clientY}; if(!raf) raf=requestAnimationFrame(follow); }, {passive:true});
+  const tuck=()=>{ fx=null; under=null; pt=null; clearTimeout(peekTimer); peekTimer=setTimeout(()=>document.querySelectorAll("#treeWrap .fruit.peek:not(.bite)").forEach(x=>x.classList.remove("peek")), 600); };
   addEventListener("touchend", tuck, {passive:true}); addEventListener("touchcancel", tuck, {passive:true});
 }
 
