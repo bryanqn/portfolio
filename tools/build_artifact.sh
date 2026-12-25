@@ -76,6 +76,10 @@ sed -E \
   -e 's#images/film-halloween\.mp4#/_blob/9400ccae2be797e8ba6bd410ab72a3a3#g' \
   -e 's#images/film-halloween\.webp#/_blob/98b97585bb0afc37140d2204c8a32085#g' \
   -e 's#images/film-chili-oil\.webp#/_blob/12779d4190ba38c3a45fe24c0ddb6391#g' \
+  -e 's#images/film-jax\.webp#/_blob/083583ae01a1e5792bc8c614cdd4d258#g' \
+  -e 's#images/film-jax\.mp4#/_blob/5d6001be3c986caf3ba63f9def713c8a#g' \
+  -e 's#images/film-astral-projection\.webp#/_blob/d97d742b4d4a0949ecc6f24a7145419c#g' \
+  -e 's#images/film-astral-projection\.mp4#/_blob/ab7b5dc3081fd7a5add451635b949166#g' \
   -e 's#images/film-item\.webp#/_blob/ab2cd412f518efe51dff5ebe0dde8de3#g' \
   -e 's#images/film-liebestraume\.webp#/_blob/fd05f519fc397667323b1de463a76ebd#g' \
   -e 's#images/film-minecraft\.mp4#/_blob/6c8a1ff21b265aadf01fd82565e47ede#g' \
