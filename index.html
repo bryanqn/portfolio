@@ -201,7 +201,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 #picks .pick{display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:10px; min-width:0; white-space:normal; padding:10px 10px 14px; border-radius:18px; text-align:center; font-size:1rem; line-height:1.2}
 /* each tile leads with the project's main photo (square corners), with its fruit hanging off the bottom edge */
 #picks .pick .ph{position:relative; display:block; width:100%; aspect-ratio:4/3; margin-bottom:16px}
-#picks .pick .ph img{width:100%; height:100%; object-fit:cover; border:2px solid var(--outline); background:var(--cream)}
+#picks .pick .ph img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;   /* absolute, so a tall photo can't stretch the 4:3 box */ border:2px solid var(--outline); background:var(--cream)}
 #picks .pick .ph svg{position:absolute; left:50%; bottom:-20px; translate:-50% 0; width:44px; height:44px; transform-origin:50% 35%; transition:scale .3s cubic-bezier(.2,.8,.2,1)}
 #picks .pick:hover .ph svg, #picks .pick:focus-visible .ph svg{scale:1.22}   /* hovering a tile grows its fruit a little */
 @media (prefers-reduced-motion:reduce){ #picks .pick .ph svg{transition:none} }
@@ -326,6 +326,20 @@ body.intro .fruit .ico svg{filter:none}
 .art-card{display:flex; flex-direction:column; gap:2px; color:var(--brown); text-decoration:none}
 .art-ph{display:grid; place-items:center; aspect-ratio:4/3; margin-bottom:10px; background:#FFF6F8; border:2.5px dashed #E7A3B6; color:#A3214A; font-weight:600; font-size:.92rem; box-shadow:none; transition:transform .15s}
 .art-card:hover .art-ph{transform:translateY(-2px)}
+.art-cover{position:relative; border:0; background:#131A26; box-shadow:var(--hard); overflow:hidden}
+.art-cover img{width:100%; height:100%; object-fit:cover; display:block}
+.art-sheet{display:grid; place-items:stretch; gap:4px; background:var(--brown); border:4px solid var(--brown); box-shadow:var(--hard); overflow:hidden; padding:0}
+.art-sheet.m4{grid-template:1fr 1fr / 1fr 1fr}
+.art-sheet.m3{grid-template:1fr 1fr / 1.4fr 1fr} .art-sheet.m3 > span:first-child{grid-row:span 2}
+.art-sheet.m2{grid-template:1fr / 1fr 1fr}
+.art-sheet > span{position:relative; overflow:hidden; min-width:0; min-height:0}
+.art-sheet img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.art-card:hover .art-sheet > span:nth-child(odd) img{transform:scale(1.1) rotate(-1.5deg)}
+.art-card:hover .art-sheet > span:nth-child(even) img{transform:scale(1.1) rotate(1.5deg)}
+.art-more{position:absolute; inset:0; display:grid; place-items:center; background:rgba(19,26,38,.55); color:#fff; font:800 1.3rem/1 var(--font)}
+@media (prefers-reduced-motion:reduce){ .art-sheet img{transition:none} }
+.art-play{position:absolute; left:50%; top:50%; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; background:var(--verm); color:#fff; display:grid; place-items:center; font-size:1rem; padding-left:3px; box-shadow:var(--hard); transition:transform .15s}
+.art-card:hover .art-play{transform:scale(1.08)}
 .art-card:focus-visible{outline:3px solid var(--focus); outline-offset:4px}
 .art-card b{font-weight:700; font-size:1.05rem}
 .art-card i{font-style:normal; font-weight:600; font-size:.88rem; color:var(--brown-soft)}
@@ -620,6 +634,50 @@ html.win-open{overflow:hidden}
 .lb-nav:focus-visible{outline:3px solid var(--cream); outline-offset:3px}
 .lb-nav[disabled]{opacity:.3; cursor:default}
 .lb-count{position:fixed; top:calc(env(safe-area-inset-top,0px) + 18px); left:50%; translate:-50% 0; padding:6px 14px; border-radius:999px; background:rgba(19,26,38,.75); color:var(--cream); font-weight:700; pointer-events:none; z-index:2}
+/* the art wall and its viewer */
+#case .wrap.art-wide{max-width:1120px}
+.art-count{margin:0 0 18px; color:var(--brown-soft); font-weight:600; font-size:.95rem; text-align:center}
+.art-wall{columns:3 250px; column-gap:30px}
+.art-wall.even{columns:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:30px}
+.art-wall.even.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.art-wall.even figure{margin:0}
+@media (max-width:560px){ .art-wall.even, .art-wall.even.c3{grid-template-columns:1fr} }
+.art-wall figure{break-inside:avoid; margin:0 0 30px; text-align:center}
+.art-wall figcaption{margin-top:10px; font-weight:600; font-size:.95rem; text-transform:lowercase}
+.art-tile{all:unset; position:relative; display:block; width:100%; cursor:zoom-in}
+.art-tile img{display:block; width:100%; height:auto; box-shadow:var(--hard); background:#fff; transition:transform .15s, box-shadow .15s}
+.art-tile:hover img{transform:translate(-1px,-2px); box-shadow:4px 6px 0 rgba(62,42,12,.9)}
+.art-tile:focus-visible{outline:3px solid var(--focus); outline-offset:4px}
+.tile-play{position:absolute; left:50%; top:50%; width:58px; height:58px; translate:-50% -50%; border-radius:50%; background:var(--verm); border:2.5px solid #9E3200; box-shadow:var(--hard); display:grid; place-items:center}
+.tile-play::after{content:""; border-left:17px solid #fff; border-top:11px solid transparent; border-bottom:11px solid transparent; margin-left:5px}
+.art-view{position:fixed; inset:0; z-index:60; background:rgba(19,26,38,.9); overscroll-behavior:contain; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,340px); gap:32px; align-items:center; padding:calc(env(safe-area-inset-top,0px) + 64px) 84px 40px}
+.av-media{display:flex; justify-content:center; align-items:center; height:100%; min-height:0}
+.av-media img, .av-media video{display:block; max-width:100%; max-height:calc(100vh - 120px); width:auto; height:auto; box-shadow:var(--hard); background:#1B1B1F}
+.av-card{background:#FFFEFA; border:2.5px solid var(--outline); box-shadow:var(--hard); padding:20px 22px; max-height:calc(100vh - 120px); overflow:auto; color:var(--brown)}
+.av-card h3{margin:0 0 8px; color:var(--green); font:800 1.5rem/1.1 var(--font); text-transform:lowercase}
+.av-card p{margin:0 0 12px}
+.av-yr{margin-top:-6px !important; font-weight:600; font-size:.9rem; color:var(--brown-soft); text-transform:lowercase}
+.av-yt a{color:var(--verm); font-weight:600; font-size:.9rem}
+.av-frame{width:min(100%, calc((100vh - 120px) * var(--ar))); aspect-ratio:var(--ar); box-shadow:var(--hard); background:#1B1B1F}
+.av-frame iframe{display:block; width:100%; height:100%; border:0}
+.av-ig{white-space:pre-line; overflow-wrap:anywhere}
+.av-note{font-size:.75rem; color:#9A8660; margin-top:-4px !important}
+.av-note a{color:inherit; text-decoration:underline; text-underline-offset:2px}
+.av-sub{font-weight:700; font-size:.9rem; text-transform:lowercase; color:var(--brown-soft)}
+.av-plates{display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:8px; margin-bottom:12px}
+.av-plates img{display:block; width:100%; height:auto; box-shadow:2px 3px 0 rgba(62,42,12,.9)}
+.av-count{font-size:.85rem; font-weight:700; color:var(--brown-soft); margin:0 !important}
+.art-view .lb-nav{top:auto; bottom:calc(env(safe-area-inset-bottom,0px) + 50%); translate:0 50%}
+@media (max-width:820px){
+  .art-view{display:block; overflow:auto; padding:calc(env(safe-area-inset-top,0px) + 70px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+  .av-media{height:auto}
+  .av-media img, .av-media video{max-height:58vh}
+  .av-frame{width:100%}
+  .av-card{max-height:none; overflow:visible; margin-top:20px}
+  .art-view .lb-nav{top:calc(env(safe-area-inset-top,0px) + 14px); bottom:auto; translate:none; width:44px; height:44px}
+  .art-view .lb-nav.prev{left:16px} .art-view .lb-nav.next{left:72px; right:auto}
+}
+@media (prefers-reduced-motion:reduce){ .art-tile img{transition:none} }
 .sec-imgs figure{margin:0}
 .sec-imgs img{width:100%; box-shadow:var(--hard); background:#fff}
 .sec-imgs video{display:block; width:100%; height:auto; box-shadow:var(--hard); background:#1B1B1F}
@@ -644,6 +702,11 @@ html.win-open{overflow:hidden}
 .screens figure{flex:0 0 clamp(230px,26vw,300px); margin:0; scroll-snap-align:start}
 .screen{height:clamp(420px,52vw,560px); overflow-y:auto; box-shadow:var(--hard); background:var(--cream)}
 .screen img{width:100%; height:auto}
+.sec .screens figure:first-child{margin-left:auto} .sec .screens figure:last-child{margin-right:auto}   /* centered, but still scrolls from the first page when they overflow */
+.sec .screens figcaption{text-align:center}
+.sec-imgs img.bare, .lightbox img.bare, .screen.bare{box-shadow:none; background:none}
+.sec .screens figure.whole{flex-basis:clamp(130px,15vw,170px)} .sec .screens .whole .screen{height:auto; overflow:visible}
+.sec .scr-note{font-size:.9rem; font-weight:600; color:var(--brown-soft); margin:18px 0 4px; text-align:center; max-width:none}
 figcaption{font-size:.9rem; font-weight:600; color:var(--brown-soft); margin-top:12px; text-transform:lowercase}
 .sheets{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; padding-bottom:20px}
 .sheets figure{margin:0}
@@ -883,23 +946,95 @@ const SPECIES = {
   "physics-61l":"fig", "physics-81l":"lensnote", "sesur-research":"ecell", "avant-garden":"cstand",
   "crab-rave":"automaton", "pretend-doctor":"apple", "toastworks":"avocado", "film-community":"melon", "tape-measure":"tape", "walker-bottle":"walker", "me102":"sunsetwave", "dare-2-care":"heartfruit",
   "rain-catchment":"tangerine", "simone":"starlie", "fruiting-body":"fruitbag",
-  "designathon-2025":"lime", "walker-bottle-website":"walker", "designathon-2026":"holokiwi"
+  "designathon-2025":"lime", "walker-bottle-website":"walker", "designathon-2026":"holokiwi", "wut":"wutpear"
 };
 
 /* your top projects: bigger on the tree, star sticker, always-labeled, listed first */
-const FEATURED = ["simone","fruiting-body","walker-bottle","designathon-2025","designathon-2026"];
-const PICK_LABEL = { "simone":"the starlie", "fruiting-body":"fruiting body bag", "walker-bottle":"the walker bottle", "designathon-2025":"circles for corners.inc", "designathon-2026":"webpets with framer" };
+const FEATURED = ["simone","fruiting-body","walker-bottle","walker-bottle-website","designathon-2026"];
+const PICK_LABEL = { "simone":"the starlie", "fruiting-body":"fruiting body bag", "walker-bottle":"the walker bottle", "walker-bottle-website":"walker bottle website", "designathon-2026":"webpets with framer" };
 
 const PROJECTS = [
-  { id:"vfx", title:"VFX", category:"art", date:"2024-02", when:"2024 onward", role:"Artist",
-    summary:"Visual effects pieces.",
-    sections:[{h:"The idea",t:null},{h:"What I made",t:null},{h:"Tools",t:null}] },
+  { id:"vfx", title:"VFX", unit:"videos", category:"art", date:"2024-02", when:"high school", role:"VFX artist and editor",
+    summary:"Silly little VFX productions.",
+    sections:[
+      {h:"Backrooms", t:"A silly little project.",
+        img:[{vid:"images/film-backrooms.mp4", poster:"images/film-backrooms.webp", w:1920, h:1080, alt:"Video: a girl in a white cardigan wanders a yellow backrooms hallway and meets her reflection in a carved wooden mirror"}],
+        sub:{h:"original source material", img:[
+          {src:"images/film-backrooms-plate-1.webp", w:764, h:336, alt:"A girl in a white cardigan with cherry patches standing in front of a green screen"},
+          {src:"images/film-backrooms-plate-mirror.webp", w:339, h:511, alt:"A wooden mirror with a thick, rough-cut frame reflecting a lamp-lit room"},
+          {src:"images/film-backrooms-plate-2.webp", w:792, h:398, alt:"The same girl from behind, reaching one hand out in front of a green screen"}], grid:3}},
+      {h:"Prism", t:"A silly little project. Not a big fan of the sfx.",
+        img:[{vid:"images/film-prism.mp4", poster:"images/film-prism.webp", w:1920, h:1080, alt:"Video: a glowing white figure surrounded by bursts of yellow, pink and blue light"}],
+        sub:{h:"original source material", img:[
+          {src:"images/film-prism-plate-1.webp", w:792, h:404, alt:"A person in a dark hoodie with the hood up, standing in front of a green screen"},
+          {src:"images/film-prism-plate-2.webp", w:788, h:394, alt:"A person with crossed arms turned to the side in front of a green screen"}], grid:2}},
+      {h:"GSLT wand ID", t:"A silly project for my school’s senior video.",
+        img:[{vid:"images/film-gslt-wand.mp4", poster:"images/film-gslt-wand.webp", w:1920, h:1080, alt:"Video: seniors on a white background swing wands that leave thick, glowing purple trails"}],
+        sub:{h:"original source material", img:[
+          {src:"images/film-gslt-wand-plate-1.webp", w:1132, h:614, alt:"A student in a plaid shirt holding an orange foam wand in front of a green screen"},
+          {src:"images/film-gslt-wand-plate-2.webp", w:1122, h:610, alt:"A student in a graduation cap resting an orange foam wand on her shoulder in front of a green screen"},
+          {src:"images/film-gslt-wand-plate-3.webp", w:1125, h:611, alt:"A student in a navy sweater holding an orange foam wand across her body in front of a green screen"}], grid:3}},
+      {h:"Minecraft", t:"A silly video I made for my school’s senior video.",
+        img:[{vid:"images/film-minecraft.mp4", poster:"images/film-minecraft.webp", w:1920, h:1080, alt:"Video: students composited into a Minecraft world, floating in a boat on the water and standing on a wooden porch"}]}
+    ] },
 
-  { id:"digital-art", title:"Digital art", category:"art", date:"2024-02", when:"2024 onward", role:"Artist",
-    summary:"Digital art pieces.",
-    sections:[{h:"The idea",t:null},{h:"What I made",t:null},{h:"Tools",t:null}] },
+  { id:"school-animations", title:"School animations", unit:"animations", category:"art", date:"2023-10", end:"2024-05", when:"2023 to 2024", role:"Animator",
+    summary:"Short animations for my high school: a class of 2024 graduation piece and a Halloween loop for the morning announcements.",
+    sections:[
+      {h:"Class of 2024 graduation", t:"A graduation animation for my class.",
+        img:[{vid:"images/film-class-of-2024.mp4", poster:"images/film-class-of-2024.webp", w:1920, h:1080, alt:"Video: a flat, two-tone animation of a graduate tipping their cap, ending on bubbly blue “class of 2024” lettering", caption:"class of 2024"}]},
+      {h:"GSMST Halloween", t:"A Halloween animation for my school’s morning announcement loop.",
+        img:[{vid:"images/film-halloween.mp4", poster:"images/film-halloween.webp", w:1920, h:1080, alt:"Video: a ghost, a blob and a sparkling star bounce across a moonlit night sky", caption:"GSMST halloween"}]}
+    ] },
 
-  { id:"t-shirts", title:"T-shirt designs", category:"art", date:"2024-08", when:"2024", role:"Designer",
+
+
+  /* the short films, one wall: each piece plays from YouTube (yt), with its frame as the poster */
+  { id:"short-films", title:"Short films", unit:"films", category:"art", date:"2023-03", end:"2026-04", when:"2023 to 2026", role:"Filmmaker and editor",
+    summary:"Short films I’ve made, from my first finished one to a not-sponsored ad for chili oil.",
+    thumb:{src:"images/film-item.webp", w:1600, h:900, alt:"Two people in black on a white background, with a countdown number above them"},
+    sections:[
+      {h:"Not sponsored (Hot Boi Chili Oil)", y:"April 2026", t:null,
+        img:[{yt:"yaRhG03XUbE", poster:"images/film-chili-oil.webp", w:1600, h:900, alt:"Video: not sponsored (Hot Boi Chili Oil), a short film. A jar of Hot Boi chili oil sits on a steel counter at night"}]},
+      {h:"Item", y:"March 2024", t:"I made this in March 2024, and it was written, filmed and edited all in 3 days. It was very rushed and I’m not super happy with the end result, but I like the story I wrote. I’m also in it, and I am NOT an actor, so this was me stepping way out of my comfort zone.",
+        img:[{yt:"mzZCRI_VoSE", poster:"images/film-item.webp", w:1600, h:900, alt:"Video: Item, a short film. Two people in black on a white background, with a countdown number above them"}]},
+      {h:"Liebesträume", y:"March 2023", t:"I filmed everything except the chess and coffee scenes, and edited basically all of it. I made it in March 2023, and it was the first short film I actually finished.",
+        img:[{yt:"uW_E8zIsOC8", poster:"images/film-liebestraume.webp", w:1600, h:900, alt:"Video: Liebesträume, a short film. Two figures in hoodies by a car on a grey, rainy street"}]}
+    ] },
+
+  { id:"recap-intro", hidden:true, title:"Rising freshmen recap intro", category:"art", date:"2023-08", when:"2023", role:"Filmmaker and editor",
+    summary:"An intro I filmed and edited for my school’s recap video for rising freshmen.",
+    video:{id:"sOWR6IL_kGQ", title:"The intro to a recap video for rising freshmen", thumb:{src:"images/film-recap-intro.webp", w:1600, h:900, alt:"Two students presenting at the front of a classroom"}},
+    thumb:{src:"images/film-recap-intro.webp", w:1600, h:900, alt:"Two students presenting at the front of a classroom"},
+    sections:[{h:"Making it", t:"I filmed and edited this whole intro for a recap video for my school’s rising freshmen."}] },
+
+  /* from Bryan's art account @non.mouse. Each piece has no title, on purpose: its text is the post's caption, word for word (ig = the post code); years are estimated from the post codes */
+  { id:"digital-art", title:"Digital art", category:"art", date:"2022-05", end:"2025-12", when:"2022 to 2025", role:"Artist",
+    summary:"Characters I draw digitally, mostly my own OCs plus some fan art. There’s more on my art account, @non.mouse.",
+    thumb:{src:"images/digital-art-spectrolite.webp", w:1282, h:1600, alt:"A grinning fusion character with blue-streaked dark hair riding a pogo stick over a beach"},
+    link:{href:"https://www.instagram.com/non.mouse/", label:"more on instagram: @non.mouse"},
+    sections:[
+      {ig:"DSgvhfAgHND", y:"2025", t:"MY KING FERN IS ALIVE 😭🙏🙏 #fionnaandcake #fionnaandcakeseason2 #adventuretime #fanart #finnmertens",
+        img:[{src:"images/digital-art-king-fern.webp", w:1440, h:1440, alt:"Fern, a green character with shaggy pale-yellow hair tucked with white, blue and purple flowers, seen from behind over one shoulder"}]},
+      {ig:"DHR2QAOSjAS", y:"2025", t:"haven’t done art in forever i started this in 2023 but I’m procrastinating on studying for finals so here is SPECTROLITE!! background took forever please appreciate it 🙏\n\n #stevenuniverse #stevenuniverseoc #rebeccasugar #fusion #digitalart",
+        img:[{src:"images/digital-art-spectrolite.webp", w:1282, h:1600, alt:"A grinning fusion character with blue-streaked dark hair, a green shirt and patched two-tone pants, riding a pogo stick over a beach with rocky cliffs"}]},
+      {ig:"C4OLwo5OEJe", y:"2024", t:"decided to redraw the post I made back in 2021 because of the new atla live action series!! i was also trying out a new style here but idk\n\n#avatar #avatarthelastairbender #waterbender #waterbending #atla #oc #atlafanart #procreate #digitalart",
+        img:[{src:"images/digital-art-waterbender.webp", w:1440, h:1562, alt:"A painterly portrait of a young man with shaggy dark hair, blue eyes and a beaded necklace, with ribbons of blue water swirling around him"}]},
+      {ig:"C1I2485sr0i", y:"2023", t:"stanford pines, for no specific reason at all.\n\nswipe to see timelapse.\n\n#stanfordpines #gravityfalls #gravityfallsfanart #billcipher #fordpines #digitalart #arttimelapse",
+        img:[{src:"images/digital-art-stanford-pines.webp", w:1440, h:1440, alt:"Stanford Pines from Gravity Falls in glasses and a trench coat, lit teal against a glowing white light, one hand at his chin"}]},
+      {ig:"C1AnBPzRfr2", y:"2023", t:"tac ⏳✖️🔘🕰🪲🎟\n\nswipe to see concept doodles at the end\n\n(this idea came to me in a dream)\npowers: pocket dimension (but only works with crumbs)\nhow to use: say “tick”\n\n-\n\n#digital #art #digitalart #procreate #doodle #oc",
+        img:[{src:"images/digital-art-tac.webp", w:1440, h:1105, alt:"A character with a top bun and round glasses in a brown suit, drawn twice, leaping and reaching toward the viewer, with the words tick and tac lettered around them"}]},
+      {ig:"Cz6hXasugBS", y:"2023", t:"i made this design one day over the summer, but i never thought to post it. here’s my oc gallus🐓+ silly doodles\n\n#procreate #digitalart #miraculous #miraculousoc #characterdesign",
+        img:[{src:"images/digital-art-gallus.webp", w:1440, h:945, alt:"A hero in an orange rooster mask with a red feather, shown as a close-up portrait, a raised black-gloved hand and a full-body pose"}]},
+      {ig:"CtMzJ9HPd0U", y:"2023", t:"marcy wu + peridot doodle cuz they both have a green dorito on their forehead\n\na year since the end of amphibia and 10 years since the start of steven universe 😧\n\n#amphibia #amphibiafanart #marcywu #stevenuniverse #stevenuniversefanart #peridot",
+        img:[{src:"images/digital-art-marcy-wu.webp", w:1427, h:1369, alt:"Marcy Wu from Amphibia in a gold helmet with a green gem, fluffy green hair and a fur collar, against a starry black sky"}]},
+      {ig:"CfuZFqZOaSL", y:"2022", t:"this is pyrite! he’s a fusion between two of my ocs: citrine and silver. i’m obsessed w the design and the background tbh\n\nswipe to see a quick timelapse\n\n#stevenuniverse #stevenuniversefanart #stevenuniverseoc #gemsona #digitalart #procreateart",
+        img:[{src:"images/digital-art-pyrite.webp", w:1440, h:1440, alt:"A gold-skinned character with spiky dark hair in a brown leather jacket, kneeling on a grassy cliff with a gold chain under a pink sky with floating rocks"}]},
+      {ig:"CdcSu8WseLP", y:"2022", t:"ap exams 🥲 probably should’ve been studying instead of making this but yk…\nalternate glasses (by request) + doodle at the end 😄\n #digitalart #oc #procreate",
+        img:[{src:"images/digital-art-ap-exams.webp", w:1440, h:1440, alt:"A blue-skinned character with long, spiky dark-blue hair and a white shirt, arms crossed, leaning back in a wooden chair"}]}
+    ] },
+
+  { id:"t-shirts", hidden:true, title:"T-shirt designs", category:"art", date:"2024-08", when:"2024", role:"Designer",
     summary:"Original graphics designed for t-shirts.",
     sections:[{h:"The idea",t:null},{h:"The designs",t:null},{h:"Where they ended up",t:null}] },
 
@@ -972,20 +1107,20 @@ const PROJECTS = [
     summary:"A water bottle you wear instead of carry: a shoe attachment with a built-in water reservoir. The v1 video went viral, with 8.7M views on Instagram, and I’m now building a semi-working v2.",
     video:{id:"1165Bm_-jPg", title:"The Walker Bottle video", thumb:{src:"images/e18f7b62484db9068db6b2a58cba13fe.webp", w:720, h:404, alt:"Bryan giving a thumbs up next to the Walker Bottle poster, with a caption that reads walker bottleeeeeee"}},
     sections:[
-      {h:"The need", t:"The Walker Bottle started in Spring 2025 as my Visual Thinking (DESIGN 11) final project at Stanford. Carrying a water bottle everywhere is annoying, and without a bag it’s easy to misplace, even when you want to stay hydrated. So I designed one you wear instead: it attaches to the bottom of your shoes, so you’re hands-free, a little taller, and (I’d argue) a little happier. When you get thirsty, you take a sip at shoe-tying height with a straw that extends up to you. It’s intentionally playful, because my mission is to keep silly products alive and bring a little fun back into our daily lives.",
+      {h:"The need", t:"The Walker Bottle started in Spring 2025 with a Visual Thinking (DESIGN 11) prompt: design around “a bug,” something that bugs you in your daily life. Mine was water bottles. Without a bag, carrying one around all day is annoying, but if you leave it behind, you end up a little dehydrated. When I talked about it with friends, they felt the same way, and a lot of them said they often misplace or lose their bottles and have to buy new ones. That isn’t sustainable: a reusable bottle has to be used for years to make up for its environmental cost and actually beat single-use bottles. These were casual conversations, not real interviews, so the need wasn’t well researched yet. The real test came later."},
+      {h:"The idea", t:"So I designed a water bottle you wear instead of carry. It attaches to the bottom of your shoes, so you’re hands-free, a little taller, and (I’d argue) a little happier. And you can’t forget it at home, because you’re already wearing it. When you get thirsty, you take a sip at shoe-tying height with a straw that extends up to you. It’s playful on purpose: I want to keep silly products alive and bring a little fun back into our daily lives.",
         img:[{src:"images/cffb291915cc2b3d12c1b0f328c010f1.webp", w:892, h:1200, alt:"Sketch of a person carrying a water bottle, then walking hands-free and taller in Walker Bottle shoes, then kneeling to sip from the extended straw", caption:"the walker bottle in action"}]},
-      {h:"Where it is now", t:["Looks-like prototype v1 (June 2025): a foam core model on a real sneaker, built for my Visual Thinking final. Its video went viral, with 8.7M views on Instagram and 1.1M on TikTok. Everything on this page below is from that first round.","Semi-working prototype v2 (in progress): I’m building it now with a $2,500 grant from the d.school’s Turbocharge Prototyping Fund, turning the v1 concepts into something that actually holds water."]},
-      {h:"The concept", t:["Each unit is meant to hold up to 32 fluid ounces, so a pair carries 64 ounces: a full day’s water.","A water compartment sits under the shoe, with a straw and silicone cap running up the side.","Internal baffles, inspired by the ones oil freight trucks use, keep the water from sloshing while you walk.","It also adds about three inches of height.","The straw: a five-layer telescoping metal straw. A silicone cover caps the top and is tethered so it doesn’t get lost, and a small ridge stops the smallest segment from sliding all the way down, which leaves the tip easy to grab and keeps the cover from slipping off.","Refilling and cleaning: take the shoe off, use hand grips on the base to push in and pull it apart, then refill and clean the reservoir. The straw detaches so it can be cleaned too."],
+      {h:"Designing the details", t:["Each unit is meant to hold up to 32 fluid ounces, so a pair carries 64 ounces: a full day’s water.","A water compartment sits under the shoe, with a straw and silicone cap running up the side.","Internal baffles, inspired by the ones oil freight trucks use, keep the water from sloshing while you walk.","It also adds about three inches of height.","The straw: a five-layer telescoping metal straw. A silicone cover caps the top and is tethered so it doesn’t get lost, and a small ridge stops the smallest segment from sliding all the way down, which leaves the tip easy to grab and keeps the cover from slipping off.","Refilling and cleaning: take the shoe off, use hand grips on the base to push in and pull it apart, then refill and clean the reservoir. The straw detaches so it can be cleaned too."],
         img:[{src:"images/6968213cc742733d774ee7443d6abad4.webp", w:868, h:1200, alt:"Early concept sketches of the water-holding shoe: the water compartment, a silicone straw cap, anti-slosh baffles, and where to refill", caption:"early concept sketch: the water compartment, baffles, and where to refill"},
              {src:"images/2ba8fb45fbc7125de0f068a03251130e.webp", w:870, h:1200, alt:"Sketch of the five-layer telescoping metal straw with a tethered silicone cover", caption:"straw mechanics"},
              {src:"images/eb63972957a44cefeac0892c422a1eb7.webp", w:879, h:1200, alt:"Sketches showing how the base comes apart with hand grips for refilling, and the detachable straw", caption:"refill and clean concept"},
              {src:"images/be8ea92fb3ec330aac6bf125a374d2b1.webp", w:900, h:1193, alt:"Sketches of the foam core prototype and the pipe cleaner straw demonstration", caption:"planning the foam core prototype"},
              {src:"images/1921b97daca3301882c1e10ac99d04fe.webp", w:893, h:1200, alt:"Sketches of prototype additions: hot glue to attach the shoe, a trimmed sole, and a paper straw cover", caption:"prototype additions"}]},
-      {h:"Looks-like prototype v1", t:"I built v1 from foam core, with a hole for refilling and a pipe cleaner inside a straw to demonstrate how the straw retracts. Then I hot-glued it to a real sneaker, trimmed the sole for a more natural shape, and used paper to stand in for the silicone cover. That prototype is the one in the video.",
+      {h:"Looks-like prototype v1", t:"In June 2025, I built v1 as a looks-like prototype from foam core, with a hole for refilling and a pipe cleaner inside a straw to demonstrate how the straw retracts. Then I hot-glued it to a real sneaker, trimmed the sole for a more natural shape, and used paper to stand in for the silicone cover. Then I made a video of it, just for my class final.",
         img:[{src:"images/5b76dc82c6cb4120a030e48413a9242b.webp", w:1328, h:1220, alt:"The finished v1 prototype on a round table: a cream and orange sneaker sitting on a white foam core base signed Bryan N, with a straw running up the back of the heel and a dark strip across the toe, next to a cream water bottle with a leather handle", caption:"looks-like prototype v1, on a real sneaker"}]},
-      {h:"Testing", stats:[{n:8697345, show:"8.7M", label:"instagram views on the v1 video"},{n:6427442, show:"6.4M", label:"accounts reached"},{n:1088408, show:"1.1M", label:"tiktok views"},{n:700000, show:"700K", label:"instagram likes"}], statsNote:"as of november 2026", t:["I posted the v1 video to TikTok in June 2025, then to Instagram Reels that December.","On Instagram, as of November 2026: 8,697,345 views, 6,427,442 accounts reached, 700K likes, 102K shares, 35.3K saves, and 3,963 new follows, with an average watch time of 37 seconds.","On TikTok: 1,088,408 views and 145,000 likes.","Most viewers on both platforms are 13 to 24, and most are women (74% on Instagram, 79% on TikTok). That response is the reason I’m developing it into a real product."]},
-      {h:"What people said", t:["Cleaning: the most common concern. Lots of people asked how you’d keep it hygienic and clean it.", "The straw: some people thought drinking from a straw at shoe height was too silly.", "The absurdity: many others loved it for exactly that reason."]},
-      {h:"Semi-working prototype v2", t:"In progress now, funded by a $2,500 grant from the d.school’s Turbocharge Prototyping Fund. V2 is my attempt at a version that actually works: the reservoir slides off the slipper, so you can drink from it on its own. A detachable reservoir also answers the two biggest themes from the comments: it’s easier to clean, and you don’t have to drink at shoe height. I’m building the housing from layers of foam around a slide sandal, with a soft flask as the reservoir.",
+      {h:"Then it went viral", stats:[{n:8697345, show:"8.7M", label:"instagram views on the v1 video"},{n:6427442, show:"6.4M", label:"accounts reached"},{n:1088408, show:"1.1M", label:"tiktok views"},{n:700000, show:"700K", label:"instagram likes"}], statsNote:"as of november 2026", t:["I posted the v1 video to TikTok in June 2025, then to Instagram Reels that December, and it took off.","On Instagram, as of November 2026: 8,697,345 views, 6,427,442 accounts reached, 700K likes, 102K shares, 35.3K saves, and 3,963 new follows, with an average watch time of 37 seconds.","On TikTok: 1,088,408 views and 145,000 likes.","Most viewers on both platforms are 13 to 24, and most are women (74% on Instagram, 79% on TikTok). That response is why I kept going with a v2."]},
+      {h:"What people said", t:["It fills a real need: even without interviews, the comments made that clear. Lots of people said it would help because they don’t want to drag a water bottle around, they always lose theirs, or they want to stay hydrated through the day.","The silliness is the point: for others, the draw was the absurdity itself. Maybe people just need a little more silly in their lives.","Cleaning: the most common concern. Lots of people asked how you’d keep it hygienic and clean it.","The straw: some people thought drinking from a straw at shoe height was a step too far."]},
+      {h:"Semi-working prototype v2", t:"I don’t see the Walker Bottle as something to mass manufacture. It plays into absurdism: the concept and the journey are what matter, and a prototype that actually works brings it to life and makes it even more absurd. So v2, in progress now and funded by a $2,500 grant from the d.school’s Turbocharge Prototyping Fund, is my attempt at a version that really holds water: the reservoir slides off the slipper, so you can drink from it on its own. A detachable reservoir also answers the two biggest themes from the comments: it’s easier to clean, and you don’t have to drink at shoe height. So far, I’ve made the foam prototype: layers of EVA foam built up around a slide sandal into a housing, with a flexible soft flask inside as the reservoir.",
         img:[{src:"images/afa6d9dda4f04d48a715bb6ac5e5fa71.webp", w:1125, h:1500, alt:"A cream slide sandal resting on a stack of white foam layers marked in blue pen, next to a glue gun on a cutting mat", caption:"building foam layers around the slide"},
              {src:"images/20f61d2773a3666b0aa11d414f4e3100.webp", w:1125, h:1500, alt:"The sandal’s sole beside a carved foam housing with a soft water flask sitting inside it, surrounded by foam scraps", caption:"the foam housing, with the soft flask inside"}]}
     ] },
@@ -1017,10 +1152,6 @@ const PROJECTS = [
         img:[{src:"images/912555ff322d182f8c97d6852579a2de.webp", w:1200, h:1600, alt:"Ashley, Sadie, and Bryan taking a selfie together at a table during the designathon", caption:"our team at the designathon"}]}
     ] },
 
-  { id:"chili-oil", title:"Hot Boi Chili Oil (film)", category:"art", date:"2026-04", when:"April 2026", role:"Filmmaker",
-    summary:"A short film: Hot Boi Chili Oil.",
-    sections:[{h:"Watch",t:null,
-        img:[{drive:"1JH95nSL6_fjVSu1wOaphZIWFgzk7GXb-", w:1920, h:1080, alt:"Video: not sponsored (hot boi chili oil), a short film", caption:"not sponsored (hot boi chili oil)"}]}] },
 
   { id:"sesur-research", title:"Electrochemical Ammonia Removal Research", category:"science", date:"2025-06", end:"2025-08", when:"June to August 2025",
     role:"SESUR research intern, Mitch lab, Civil & Environmental Engineering", team:"Cade Napier (mentor), Professor William Mitch (PI)",
@@ -1048,39 +1179,59 @@ const PROJECTS = [
         img:[{src:"images/fc1043239089cc351cb085c3bff5e944.webp", w:787, h:1400, alt:"Bryan in a white lab coat, safety goggles, and a blue glove, giving a thumbs up, with a caption that reads lab", caption:"me, in the lab"}]}
     ] },
 
-  { id:"walker-bottle-website", title:"The Walker Bottle website", category:"uiux", date:"2026-03", when:"March 2026", role:"Designer",
-    summary:"An interactive website and brand identity for the Walker Bottle: quirky, bold, unnecessarily useful, and fun.",
-    hero:{src:"images/19276772967dd0434132500c176bc832.webp", w:1136, h:1700, alt:"The top of the Walker Bottle homepage: The Walker Bottle in bold orange, blue, and black letters above a floating sneaker on its foam platform, with a Preorder button"},
+  { id:"walker-bottle-website", title:"The Walker Bottle website", category:"uiux", date:"2026-01", end:"2026-03", when:"January to March 2026", role:"Designer, Visual Frontiers (DESIGN 170)", tools:"Figma",
+    summary:"A whole website for the Walker Bottle, designed in Figma over a quarter of Visual Frontiers (DESIGN 170): from interviewing myself and sketching logos to a brand book and a clickable prototype.",
+    hero:{src:"images/19276772967dd0434132500c176bc832.webp", w:1136, h:1700, pos:"50% 0%", alt:"The top of the Walker Bottle homepage: The Walker Bottle in bold orange, blue, and black letters above a floating sneaker on its foam platform, with a Preorder button"},
     link:{href:"https://www.figma.com/proto/v9j4umY9pD6HIQ9wYby9p7/Bryan-Q-Nguyen--Copy-?page-id=23297%3A643&node-id=23297-784&viewport=226%2C115%2C0.11&t=74bx69ahq1zF6niK-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=23297%3A784", label:"Try the Figma prototype"},
     sections:[
-      {h:"The brief",t:"Design a website that introduces the Walker Bottle, shows how it works, collects reviews, makes the sustainability case, and tells the story behind it, with a preorder flow throughout."},
-      {h:"Brand voice",t:"Quirky, bold, unnecessarily useful, and fun. The brand presents absurd ideas in a straightforward, matter-of-fact way and lets the product concept speak the joke for itself."},
-      {h:"Design system",t:["Poppins as the primary typeface, with Fira Code as a secondary voice for asides and inputs.","Primary orange #FF781F and blue #349DE3, with overlapping shapes where the two ideas intersect. Cream, teal, and deep blue as secondary colors.","An 8-column grid with 50px margins, 20px gutters, and a spacing scale from 16 to 60px.","Pill buttons with soft drop shadows."]},
-      {h:"Mission",t:"The Walker Bottle envisions a world where everyday problems are solved in unexpected ways, normalizing products that are both functional and delightfully unnecessary."},
-      {h:"What I learned",t:null}
-    ],
-    gallery:[
-      {title:"Pages", note:"scroll inside each page →", kind:"screens", items:[
-        {src:"images/cd42f0457aa7bccd6d7a77cae876447b.webp", w:640, h:1969, alt:"Walker Bottle homepage", caption:"Homepage"},
-        {src:"images/a58b23dfb9be6f4f0d7560a8335472a7.webp", w:640, h:1214, alt:"Bell’s story testimonial page", caption:"Reviews: Bell’s story"},
-        {src:"images/f18c5ad17db9ddef7c155e8a4444e49d.webp", w:640, h:1403, alt:"Community reviews page", caption:"Community reviews"},
-        {src:"images/7766eab2790cb4af0540059bce3d3fe3.webp", w:640, h:1748, alt:"Sustainability page", caption:"Sustainability"},
-        {src:"images/c706916e49090944923eed46ce5900f3.webp", w:640, h:1194, alt:"About page with audience data", caption:"About us… or me?"},
-        {src:"images/a000afba9a712792b395b0edc95c6b33.webp", w:360, h:750, alt:"Orange slide-out menu", caption:"Menu"}
-      ]},
-      {title:"Brand identity", note:"the system behind the pages", kind:"sheets", items:[
-        {src:"images/c5b4a3e5b796d5be66c5d5c293f1e0f1.webp", w:900, h:585, alt:"Color palette sheet", caption:"01. Colors"},
-        {src:"images/6f26f2e3a985cfb5bbd0cf3428ee6388.webp", w:900, h:585, alt:"Typography sheet", caption:"02. Typography"},
-        {src:"images/38e21f5c0b199dec407c18b031e09387.webp", w:900, h:585, alt:"Alignment and spacing sheet", caption:"03. Alignment & spacing"},
-        {src:"images/a1e79722dbadb9ecc4c0ba4ab5a1f472.webp", w:900, h:585, alt:"Buttons and icons sheet", caption:"04. Icons"},
-        {src:"images/83f1d4ea1b6891dbff2be7799fa9d73f.webp", w:720, h:478, alt:"Preorder box component", caption:"Preorder box"}
-      ]},
-      {title:"Brand book", note:"voice, values, SWOT, and positioning", kind:"screens", items:[
-        {src:"images/2729ea1867d305487f753d557f59b57d.webp", w:640, h:2507, alt:"Walker Bottle brand book page", caption:"Brand book"}
-      ]}
+      {h:"The need", t:"In Visual Frontiers (DESIGN 170), we each designed an entire website in Figma, building it up piece by piece over the quarter. We started by building an identity around ourselves, so I built mine around one of my favorite projects: the Walker Bottle, a water bottle you wear on the bottom of your shoes."},
+      {h:"Interviewing myself", t:[
+        "First, I designed and answered a self-interview about the brand. My mission: keep silly products alive. The Walker Bottle is playful on purpose, but it solves a real annoyance: without a bag, a water bottle is easy to misplace and a pain to lug around, even when you want to stay hydrated.",
+        "Why now: my video of it got over a million views on TikTok in June 2025, then millions more on Instagram that December. That’s when I realized the idea had real potential.",
+        "Who it’s for: people who never buy one still enjoy the humor, and people who do get something lowkey useful.",
+        "The competition: side bags and belt clips. I admire how simple the belt holder is, but who thinks of a water bottle shoe? Only the most creative mind (me).",
+        "My values: helpful, impactful, and silly. And if the brand had one message: making fun stuff is awesome."],
+        screens:[{src:"images/walker-site-interview.webp", w:401, h:2461, alt:"A long page titled An interview with Bryan, with the quote Let’s bring a little fun back into our daily lives, followed by questions and answers about the Walker Bottle brand", caption:"the self-interview"}]},
+      {h:"Sketching the logo", t:"I wanted the logo to combine several ideas, using positive and negative space. I filled a page with sketches on paper, then digitized five of them. My top two picks were a shoe silhouette, and a silly face whose tongue is shaped like a shoe.",
+        img:[{src:"images/walker-site-sketches.webp", w:1122, h:1449, alt:"A photo of a paper page covered in numbered pen sketches of logo ideas: shoes, a face with a tongue, a bottle-shaped wordmark, WB monograms, and water drops", caption:"my page of logo sketches"}],
+        sub:{h:"the five i digitized", grid:1, img:[{src:"images/walker-site-digitized.webp", w:1290, h:270, alt:"Five black logo drafts in a row: a shoe with an arrow cut into it, a smiling face whose tongue is a shoe next to the words walker bottle, Walker Bottle inside a bottle outline, a blocky WB monogram, and a water drop above the name", caption:"the shoe, the tongue face, the bottle, the WB, and the drop"}]}},
+      {h:"Picking one", t:"In peer feedback, lots of people liked the tongue face, since its silliness matched my concept. But to me it didn’t say “water bottle” at all; it felt more like a fun sticker than a logo. So I went back to the shoe silhouette, worked a face into it, and kept refining until I had my final logo.",
+        img:[{src:"images/walker-site-revisions.webp", w:1040, h:500, alt:"Seven versions of the shoe logo, from the first shoe with an arrow through five revisions where a smiling face and laces appear, to the final with waves under the shoe", caption:"from the first shoe to the final logo"}],
+        sub:{h:"the final logo", t:"The shoe is the core of the product, and the happy face added to it also looks like a shoelace. The waves are the water, the base of the product. The title, set in Exo Black, adds dimension to the water.", grid:1, img:[{src:"images/walker-site-logo.webp", w:1512, h:982, alt:"A brand sheet titled 06 The Logo: the final black shoe logo with blue waves and Walker Bottle in blue, broken into its parts: the shoe, the happy face, the water, and the title", caption:"what each piece of the logo means"}]}},
+      {h:"Wireframes and moodboard", t:"Next came a moodboard, two rough wireframes of the homepage, and a page of copy I might use on the site. I wanted the product floating, maybe spinning, shown from a few angles: kinda professional, even though it’s a silly product. My first wireframe borrowed the alternating full photos and flat text of the Mill product page on manualcreative.com. My second led with waves, the shoe, and a preorder button, which is closer to where I ended up.",
+        img:[{src:"images/walker-site-moodboard.webp", w:1519, h:1600, alt:"A moodboard of floating sneaker product shots, orange and blue color swatches, ocean waves, sleek product websites, and the Mill product page, with handwritten-style notes about each", caption:"the moodboard"}],
+        screens:[{src:"images/walker-site-wireframe-1.webp", w:630, h:2659, alt:"The first homepage wireframe: a mountain lake photo with the shoe, blocks of product copy, a photo of the shoe on a floor, an orange text panel, and a big orange logo on asphalt", caption:"wireframe 1, after the Mill page"},
+                 {src:"images/walker-site-wireframe-2.webp", w:641, h:2560, alt:"The second homepage wireframe: blue waves at the top, the floating shoe beside Your go-to walker bottle and a Pre-order button, then sections on the retractable straw, the anti-slosh baffles, and the height booster, ending in waves that read Stay hydrated, walk taller", caption:"wireframe 2, with waves"}]},
+      {h:"Building the brand", t:[
+        "Colors: blue for water, and orange because I like orange, it’s my product, and it’s blue’s complement.",
+        "I set my shapes to the Difference blend mode, so wherever an orange shape and a blue shape overlap, the overlap turns a new color. It shows the intersection of a water bottle and a shoe, and makes the colors extra vibrant on an off-white background. I wanted the whole site to feel fun, vibrant, and bubbly.",
+        "Photos: cutouts on white, or high-quality shots."],
+        grid:true, img:[{src:"images/c5b4a3e5b796d5be66c5d5c293f1e0f1.webp", w:900, h:585, alt:"Color sheet: primary orange FF781F and blue 349DE3 overlapping into a pale pink through the Difference blend mode, with cream, teal, and deep blue as secondary colors", caption:"01. colors"},
+             {src:"images/6f26f2e3a985cfb5bbd0cf3428ee6388.webp", w:900, h:585, alt:"Typography sheet showing Poppins as the primary font and Fira Code as the secondary font, each in bold, semibold, normal, and extra light", caption:"02. typography"},
+             {src:"images/38e21f5c0b199dec407c18b031e09387.webp", w:900, h:585, alt:"Alignment sheet: an 8-column grid with 50px margins and 20px gutters, line heights, and a spacing scale from 16 to 60px", caption:"03. alignment and spacing"},
+             {src:"images/a1e79722dbadb9ecc4c0ba4ab5a1f472.webp", w:900, h:585, alt:"Icons sheet: pill buttons in Poppins and Fira Code with their drop shadow settings", caption:"04. buttons"}]},
+      {h:"Voice and strategy", t:"Next to the style guide, I filled out a brand worksheet: the Walker Bottle’s voice, mission and vision, core values, a SWOT, its personality, positioning, value proposition, and culture. In short: quirky, bold, unnecessarily useful, and fun.",
+        grid:3, img:[{src:"images/walker-site-worksheet-1.webp", w:1446, h:1600, alt:"The Walker Bottle brand worksheet, page 1: the Walker Bottle title, 01 Your brand’s voice, and 02 Mission/vision statement, with orange and blue shapes", caption:"voice and vision"},
+             {src:"images/walker-site-worksheet-2.webp", w:1285, h:1600, alt:"The Walker Bottle brand worksheet, page 2: 03 Core values (intersection, innovation, novelty, outside-the-box thinking) and 04 SWOT", caption:"values and SWOT"},
+             {src:"images/walker-site-worksheet-3.webp", w:1022, h:1600, alt:"The Walker Bottle brand worksheet, page 3: 05 Brand personality, 06 Positioning, 07 Value proposition, and 08 Culture, ending in a Buy now button", caption:"personality, positioning, and culture"}]},
+      {h:"The homepage", t:"With the brand set, I built the site one page at a time, with peer review at every stage. The homepage leads with The Walker Bottle in giant letters, and you scroll down to the product. Peers suggested an arrow to show it scrolls, and letting the shoe peek in at the bottom of the screen so you know there’s more, so I added both. Then I added animations as you scroll and hover to keep it fun and bubbly (press the shoe and it spins a full 360°), a hamburger menu, and popups for Preorder and Learn more.",
+        screens:[{src:"images/walker-site-homepage.webp", w:640, h:3635, alt:"The full Walker Bottle homepage: the title, the floating shoe, a Preorder button, sections on the retractable straw, baffles, and height booster, and Stay hydrated, walk taller", caption:"the homepage"},
+                 {src:"images/walker-site-page-menu.webp", w:456, h:982, whole:true, bare:true, alt:"The orange slide-out menu listing Homepage, Reviews, Sustainability, and About Us", caption:"the hamburger menu"}],
+        sub:{h:"the popups", t:"Preorder opens a box with the price, a shoe size picker, and an email signup to walk taller in August 2026. Learn more explains the baffles inside oil tanker trucks that inspired the bottle’s anti-slosh design.", grid:2, img:[
+             {src:"images/walker-site-popup-preorder.webp", w:1051, h:691, bare:true, alt:"The preorder popup: $149.99, Preorder now, Walk taller in August 2026, shoe size buttons, and an Enter email here field", caption:"preorder"},
+             {src:"images/walker-site-learn-more.webp", w:1051, h:691, bare:true, alt:"The Learn more popup titled Oil Container Trucks - Baffles, with a diagram of liquid sloshing inside a tanker truck and a short explanation in Fira Code", caption:"learn more: baffles"}]}},
+      {h:"Telling a story", t:"Next, we had to tell a story. Mine is a silly, scripted interview with Bell, an enthusiastic Walker Bottle “customer,” who is just me. I set it up to look like a professional testimonial (the page swears he’s a real customer who volunteered, not a paid actor) and put it on the Reviews page, next to community reviews and a place to leave your own.",
+        screens:[{src:"images/walker-site-page-bell.webp", w:640, h:1619, alt:"The Hear Bell’s story page, with a video still of the interview and a note that Bell is a real customer, not a paid actor", caption:"hear bell’s story"},
+                 {src:"images/walker-site-page-reviews.webp", w:640, h:1871, alt:"The Community Reviews page with a star rating, a review box, and silly reviews from other customers", caption:"community reviews"}]},
+      {h:"Showing information visually", t:"Then we had to convey information visually. Inspired by Giorgia Lupi’s data drawings, I compared the analytics of my Walker Bottle video on Instagram Reels and TikTok to show the Walker Bottle’s “consumer base” in a more interesting way: views, likes, gender, ages, and countries, with each platform’s numbers running off its own circle. I also laid out the same numbers as plain text, to compare the two ways of showing them.",
+        img:[{src:"images/walker-site-infographic.webp", w:1512, h:982, alt:"An infographic titled Our consumer base: an orange Instagram circle and a smaller blue TikTok circle, with dashed and striped bars for views, likes, women, countries, and ages running off them", caption:"the infographic"},
+             {src:"images/walker-site-infographic-table.webp", w:1512, h:982, alt:"The same TikTok and Instagram numbers set as two columns of blue and orange text: likes, comments, shares, gender, countries, and ages, with total views added up in the corner", caption:"the same info, as text"}]},
+      {h:"About us and sustainability", t:"Last, I filled out the hamburger menu with two more pages. About Us (or… about me?) has my story, the mission, and the infographic. Sustainability makes the case that a bottle you can’t forget means fewer single-use plastic bottles, with durable materials and a refill-first habit. And with that, my website was complete!",
+        screens:[{src:"images/walker-site-page-about.webp", w:640, h:1885, alt:"The About Us… or me? page with Bryan’s story, two portraits labeled me and also me, the mission statement, and the consumer base infographic", caption:"about us… or me?"},
+                 {src:"images/walker-site-page-sustainability.webp", w:640, h:2332, alt:"The Sustainability page: How will we make an impact on the Earth? with sections on always having it with you, durable materials, promoting a refill culture, and small changes", caption:"sustainability"}]}
     ] },
 
-  { id:"sustainability-reels", title:"Sustainable Stanford reels", category:"art", date:"2026-03", when:"2026", role:"Sustainable Community Intern",
+  { id:"sustainability-reels", hidden:true, title:"Sustainable Stanford reels", category:"art", date:"2026-03", when:"2026", role:"Sustainable Community Intern",
     summary:"Short-form videos for Sustainable Stanford’s campus outreach.",
     sections:[
       {h:"The role",t:"As a Sustainable Community Intern, I develop educational content and support campus-wide efforts across 12 sustainability topic areas. Our outreach, tabling, events, and digital campaigns have reached 650+ Stanford students."},
@@ -1141,6 +1292,43 @@ const PROJECTS = [
              {src:"images/22dc455f39c027b8f5ecc94b6daba94f.webp", w:1073, h:1205, alt:"A sketch of glasses with a device on each arm vibrating toward a loud sound", caption:"directionality"}]}}
     ] },
 
+  { id:"wut", title:"Wut.", category:"uiux", date:"2026-03", when:"March 2026", role:"Designer, FigBuild 2026", team:"Ashley Havens, Neev Seedani", tools:"Figma, Figma Make",
+    summary:"Your personal ragebait radar: a necklace and phone app that notice when your feed is baiting you into rage. Made with Ashley Havens and Neev Seedani at FigBuild 2026.",
+    video:{id:"WbVvvKT6hRE", title:"wut. demo, FigBuild 2026", thumb:{src:"images/wut-title.webp", w:1600, h:900, alt:"The wut. title slide: the word wut. in black serif type on teal, the tagline your personal ragebait radar, and a sleepy pink worm mascot"}},
+    link:{href:"https://devpost.com/software/wut-lac6fr", label:"See it on Devpost"},
+    sections:[
+      {h:"The need", t:"FigBuild is Figma’s design-a-thon for university students: one weekend, March 6 to 9, 2026, to build an original project in Figma. The 2026 prompt: design a speculative tool that tracks, measures, or visualizes something invisible about human sensory experience, and lets you detect, enhance, or change it, in service of a wellness goal or behavior change. We had to define who it’s for, the new “sense” and why it matters, three everyday use cases, the interface, and the safeguards, then present it all in a 3 to 5 minute demo video and a Figma Slides deck."},
+      {h:"Our sense: spotting ragebait", t:"Ragebait is online content made on purpose to make you angry, so you click, comment, and share. It was Oxford’s 2025 Word of the Year. My team and I took on behavior change for 18 to 30 year olds in the US who spend a lot of time on short-form feeds like Instagram Reels, TikTok, and YouTube Shorts. With more AI-generated and misleading content in news and entertainment, we treated not getting ragebaited as a sense worth mastering, for better mental health and less unnecessary negativity.",
+        img:[{src:"images/wut-ragebait.webp", w:1600, h:900, alt:"A red slide with the word ragebait four times and its definition: online content intentionally engineered to provoke anger, outrage, or frustration to drive clicks, comments, and shares, Oxford’s 2025 Word of the Year", caption:"ragebait, oxford’s 2025 word of the year"}]},
+      {h:"Brainstorming", t:"We started on a whiteboard, listing senses beyond the usual five, like proprioception, interoception, and the feeling of time passing, then wellness goals and behaviors. Our first ideas of interest were sight, smell tracking, visual imaging, and familiarity. Along the way, we kept asking: would our audience actually benefit, how fun would it be to use, what already exists, and how could mastering a sense help healthy behavior grow?",
+        img:[{src:"images/wut-process.webp", w:1600, h:900, alt:"The process slide: two whiteboards of brainstormed senses and wellness goals in red marker, initial ideas of interest, photos of teammates thinking, and the questions we considered", caption:"brainstorming, and lots of pondering"}]},
+      {h:"What wut does", t:"Wut is a necklace and a phone app. You put the necklace on before you start scrolling. It tracks signals like heart rate and sweat (and, in our fantastical version, what your neurons are doing), and when it senses your negative emotions spike, Wormy the worm drops down onto your screen and asks, “have you been baited?” Paired with what you’re actually looking at, wut can tell ragebait apart from a “valid crash-out”: an intense, justified reaction to a piece of information. The goal is to help you recognize ragebait on your own, so it stops eating your time and energy.",
+        img:[{src:"images/wut-necklace.webp", w:1066, h:900, alt:"A silver chain necklace laid in a heart shape on a wooden table, with a red and pink striped pipe-cleaner worm as the pendant", caption:"our prototype necklace, with a pipe-cleaner worm"}]},
+      {h:"How wut helps", t:["Fact checks: when a video claims a kitten can fly, Wormy checks the facts, and shows how many times that creator has posted ragebait in the last month.", "Bot spotting: in a heated comment section, Wormy can flag a commenter who’s really a bot hired to drive engagement, so you don’t waste your energy arguing.", "Valid crash-outs: not everything upsetting is ragebait. When upsetting news is true, Wormy tells you your crash-out is valid and shows you how to take action.", "History and trends: every time Wormy appears is saved with its sources, so you can fact-check or take action later, and watch your ragebait spikes drop over time.", "Settings: you choose how big a spike brings Wormy out and what it focuses on (misinformation, engagement bait, or just feeling less bad), and you can always swipe Wormy away.", "Beyond the app: the necklace is a reminder offline too. Before someone gets you heated, look down and ask, “what would Wormy do?”"]},
+      {h:"Privacy and care", t:"Your data stays encrypted on your device and isn’t shared with third parties. Our mission is to act in the user’s best interest: no one likes being ragebaited, and wut is there to cut the negative feelings that come from people profiting off it. If wut isn’t helping someone, we encourage them to stop using it. It’s completely voluntary."},
+      {h:"The name", t:"“Wut” is German for rage. It’s also the sound you make when you see something rage-inducing.",
+        img:[{src:"images/wut-name.webp", w:1600, h:900, alt:"An orange dictionary-style slide: wut, anger in German, genitive Wut, no plural. 1. rage, fury, outrage. 2. the sound you make when you see something rage-inducing. 3. an awesome mental wellness tool that keeps you informed and calm online", caption:"wut, n."}]},
+      {h:"Look and feel", t:"Our moodboard mixed calm wellness apps with colorful body maps and auras. We called our palette Tropical Punch: orange, pink, yellow, and teal. Then we sketched an early stats screen, tried out the logo type, and iterated on the app’s notification.",
+        img:[{src:"images/wut-moodboard.webp", w:1600, h:900, alt:"A slide with the design moodboard of wellness app screens and colorful body art, the Tropical Punch palette of orange, pink, yellow, and teal, an early sketch of a screen reading 4 times ragebaited in the last week, logo type experiments, and an early notification design", caption:"moodboard, palette, logo, and an early sketch"}]},
+      {h:"The mascot", t:"Ragebait is bait, so our mascot is a worm on a hook. It went from sketches of sleepy and grumpy faces, to two concepts (wormy and cheeky wormy), to the final design: Wormy the worm, a calm pink worm who wants you to rage less.",
+        img:[{src:"images/wut-mascot.webp", w:1600, h:900, alt:"The mascot design slide: an early sketch page of worm faces, two concepts of a pink striped worm on a gray hook beside a chain, and the final welcome screen reading welcome to wut, rage less", caption:"from sketch to the final worm"}]},
+      {h:"The demo", t:"For the demo video, we built wut in Figma Make as a reels feed that plays out what happens while you scroll. A flying kitten gets fact-checked: cats can’t fly, and the video is AI-generated. When you start typing an angry reply in the comments, Wormy drops down on his hook and asks, “have you been baited?”, then finds the commenter has posted 67 near-identical comments and is probably a bot. And when the news is true, like 3 people arrested at a peaceful protest, Wormy tells you so and offers ways to take action.", grid:3,
+        img:[{src:"images/wut-demo-analyzing.webp", w:695, h:1430, bare:true, alt:"A phone showing a reel of a winged kitten from ai_wonders, with a wut notification analyzing content: video analytics, creator history, and comments checked, fact checking claims in progress, and Wormy hanging on a hook in the corner", caption:"wormy analyzes the flying kitten"},
+             {src:"images/wut-demo-cat-fact.webp", w:695, h:1430, bare:true, alt:"The same kitten reel with a wut fact check: it is not biologically possible for cats to fly, the video is AI-generated and misleading", caption:"fact check: cats can’t fly"},
+             {src:"images/wut-demo-baited.webp", w:695, h:1430, bare:true, alt:"An open comment section where you are typing a reply, are you serious?? that’s compl, to a comment calling believers idiots, while a bubble at the top asks have you been baited?", caption:"have you been baited?"},
+             {src:"images/wut-demo-likely-ragebait.webp", w:695, h:1430, bare:true, alt:"The comment section with a wut notification, likely ragebait: this commenter has commented 67 times with similar ragebait-like messages and appears to be a bot hired by the creator to increase engagement", caption:"likely ragebait: a hired bot"},
+             {src:"images/wut-demo-news-fact.webp", w:695, h:1430, bare:true, alt:"A news_now reel about 3 people arrested for peacefully protesting in Minnesota, with a wut fact check: this news is true, tap to learn how to take action", caption:"true news, a valid crash-out"},
+             {src:"images/wut-demo-take-action.webp", w:695, h:1430, bare:true, alt:"The same news reel with a wut take action card offering three options: sign a petition, share to your story, and join a local group", caption:"ways to take action"}]},
+      {h:"The app", t:"We also built a working version of the app in Figma Make. Swipe past the landing screen, agree to the terms, and pair your wut necklace. Home shows how many times you got ragebaited this week. Patterns breaks it down by day, splits ragebaits from valid crash-outs, and shows where the spikes happen. Monitor watches your vitals live, and when your heart rate, brain activity, and sweat spike, Wormy calls it and names the likely ragebait. In settings you choose how sensitive Wormy is and what you want alerts for, and the menu has an unplug timer for when you need a break.", grid:4,
+        img:[{src:"images/wut-app-landing.webp", w:580, h:1258, bare:true, alt:"The app’s landing screen: wut. in large black serif type under a yellow sun, teal waves, the tagline your personal ragebait radar, and swipe down to begin", caption:"the landing screen"},
+             {src:"images/wut-app-welcome.webp", w:580, h:1258, bare:true, alt:"The welcome screen on teal: Wormy hanging from a gray hook, welcome to wut, rage less, a terms and privacy checkbox, and a get started button", caption:"welcome: rage less"},
+             {src:"images/wut-app-connected.webp", w:580, h:1258, bare:true, alt:"The pairing screen: a white check mark, connected! you’re all set, a continue to wut button, and the wut necklace card with its serial number", caption:"pairing the necklace"},
+             {src:"images/wut-app-home.webp", w:580, h:1258, bare:true, alt:"The home screen: tracking active, week 4, a huge 4, and times ragebaited in the past week, with Wormy curled around the edges and tabs for home, patterns, and monitor", caption:"home: this week’s count"},
+             {src:"images/wut-app-patterns.webp", w:580, h:1258, bare:true, alt:"The patterns screen: 12 ragebaits caught, 4 valid crashouts, and a weekly progress tracker bar chart of pink ragebaits and teal crashouts from Monday to Sunday", caption:"patterns"},
+             {src:"images/wut-app-spike.webp", w:580, h:1258, bare:true, alt:"The monitor screen after a spike: live heart rate 124 BPM, spike detected! with Wormy on his hook, spike intensity for heart rate, brain activity, and micro-sweat, and a ragebait sense card naming an inflammatory comment thread", caption:"monitor: spike detected"},
+             {src:"images/wut-app-settings.webp", w:580, h:1258, bare:true, alt:"The settings screen: your wut stats of 47 times ragebaited, 13 valid crashouts, and a 3 day streak, a sensitivity threshold slider at medium, and Wormy preferences starting with combat misinformation", caption:"settings and wormy’s preferences"},
+             {src:"images/wut-app-timer.webp", w:580, h:1258, bare:true, alt:"The unplug timer popup over the blurred home screen, with 5, 10, 15, 30, and 60 minute buttons and a custom minutes field", caption:"the unplug timer"}]}
+    ] },
   { id:"designathon-2026", title:"WebPets with Framer", category:"uiux", date:"2026-04", when:"April 2026", role:"Designer", team:"Ashley Havens", tools:"Framer",
     summary:"Customizable AR pets that browse the internet for you and give everyone a personal space online, imagined for 2050. 1st place in the Framer category at Stanford Designathon.",
     hero:{src:"images/a6f90eed967d163ea22251f426831be1.webp", w:1159, h:869, alt:"Bryan and Ashley taking a selfie outdoors, with Slooth and Bippy glowing beside them"},
@@ -1310,19 +1498,43 @@ const PROJECTS = [
         img:[{drive:"1VpDaFaKuiSkFHLO_-3Vkm1Bc4nB9whkj", w:1920, h:1080, alt:"Video: the final crab rave automaton being cranked, with the chef chasing a crab around the track and crabs escaping the fridge", caption:"the final crab rave"}]}
     ] },
 
-  { id:"pretend-doctor", title:"How to pretend to be a doctor", category:"uiux", date:"2025-05", when:"May 2025", role:"Designer, Visual Thinking (DESIGN 11)", team:"Oliver, Ashley, Neev", tools:"Figma",
+  { id:"pretend-doctor", title:"How to pretend to be a doctor", category:"uiux", date:"2025-05", when:"May 2025", role:"Designer, Visual Thinking (DESIGN 11)", team:"Oliver, Ashley, Neev", tools:"Figma, Photoshop",
     summary:"My first interactive game in Figma, made with my team for Visual Thinking (DESIGN 11): a silly guide to faking your way through being a doctor.",
     link:{href:"https://www.figma.com/proto/0IflRlbBK9KYOH9LEKkPqW?node-id=2162-4680&t=zDZsRGNGuh1YJT5g-6", label:"Play the Figma prototype"},
     hero:{src:"images/d04163c6a493d86445991fce7763ede3.webp", w:1600, h:1020, alt:"The game’s title screen: how to pretend… to be a doctor in pixel letters over a blue background, a yellow start button, and photos of the four team members"},
     sections:[
-      {h:"The idea", t:"For Visual Thinking (DESIGN 11), my team and I made How to pretend… to be a doctor, my first interactive game in Figma. After an opening cutscene, you wake up in a bedroom to a text asking if you’re a doctor yet. You pan across the room by scrolling, then play mini-games that teach you to write, sound, and dress like a doctor and face your fears, before a final test on a laptop screen.",
+      {h:"The need", t:"For Visual Thinking (DESIGN 11), the assignment was to make an interactive Figma prototype based on a “how to.” My group brainstormed a bunch of them, and decided the most fun would be how to pretend to be a doctor, built around elements from analog horror games."},
+      {h:"The idea", t:"So we made How to pretend… to be a doctor, my first interactive game in Figma. After an opening cutscene, you wake up in a bedroom to a text asking if you’re a doctor yet. From there, the game plays in two acts: mini-games in your bedroom that teach you to be a doctor, then an emergency on a plane where you have to use them.",
         img:[{src:"images/9d92ed0f0437821528e753ee34667b18.webp", w:1600, h:1020, alt:"A bedroom scene from the game: feet on a floral bed, and a hand holding a phone with texts reading are you a doctor yet, umm no, and text me back when you’re a doctor", caption:"“are you a doctor yet?”"}]},
+      {h:"Act one: the bedroom", t:"You pan across the room by scrolling to find the mini-games. Each one teaches a skill: write like a doctor, speak like a doctor, dress like a doctor, and face your fears.", grid:3,
+        img:[{src:"images/pretend-doctor-01-home.webp", w:1280, h:832, alt:"The bedroom, with feet on a floral bed, a desk with a laptop, and a hint card reading pan across the room by scrolling across the screen", caption:"pan across the room to find the mini-games"},
+             {src:"images/pretend-doctor-02-write.webp", w:1280, h:832, alt:"An open notebook reading to write like a doctor, write this word, next to a green card with the word drug in red cursive", caption:"write like a doctor"},
+             {src:"images/pretend-doctor-03-wrote.webp", w:1280, h:832, alt:"The notebook reading woohoo! you wrote like a doctor, with a done button and a note on why doctors write messy", caption:"you wrote like a doctor! (and why doctors write messy)"},
+             {src:"images/pretend-doctor-04-speak.webp", w:1280, h:832, alt:"A glowing laptop screen reading match the words to form a phrase, with six yellow buttons: critical, embolism, super, condition, pulmonary, sick", caption:"speak like a doctor: match the words into a phrase"},
+             {src:"images/pretend-doctor-05-correct.webp", w:1280, h:832, alt:"The laptop screen reading correct! with buttons for match another and leave page", caption:"correct! match another, or leave"},
+             {src:"images/pretend-doctor-06-dress.webp", w:1280, h:832, alt:"A white mannequin in a round closet full of clothes, with arrows to swap the hat, shirt, and pants and a select button", caption:"dress like a doctor: pick the right outfit"},
+             {src:"images/pretend-doctor-07-exposure.webp", w:1280, h:832, alt:"A bathroom sink under green light with the title exposure therapy, face your fears by pressing the correct key, and a start button", caption:"exposure therapy"},
+             {src:"images/pretend-doctor-08-syringe.webp", w:1280, h:832, alt:"A syringe marked with a letter, seen through an eye-shaped opening over blue fabric", caption:"press the letter on the syringe"},
+             {src:"images/pretend-doctor-09-faced.webp", w:1280, h:832, alt:"Blue fabric with a blurred syringe and the text you faced your fears!, with a note that over 1.3 million people die each year from unsafe needle practices", caption:"you faced your fears!"}]},
+      {h:"Act two: the plane", t:"Then the twist: you took too long learning to impersonate a doctor, so your parents make you flee the country. Mid-flight, a passenger needs a doctor. It’s time to fake it till you make it: grab your luggage, suit up, face your fears again, and diagnose the patient.", grid:3,
+        img:[{src:"images/pretend-doctor-10-toolong.webp", w:1280, h:832, alt:"A yellow screen reading you took too long learning how to impersonate a doctor. your parents are now making you flee the country, with a next button", caption:"you took too long…"},
+             {src:"images/pretend-doctor-11-plane.webp", w:1280, h:832, alt:"A cartoon airplane cabin with blue seats and cut-out passengers, and a woman in the front row with a speech bubble reading I don’t feel so good", caption:"“i don’t feel so good…”"},
+             {src:"images/pretend-doctor-12-needdoctor.webp", w:1280, h:832, alt:"The same woman clutching her chest with a speech bubble reading ahhh I need a doctor!!!!", caption:"“ahhh i need a doctor!!!!”"},
+             {src:"images/pretend-doctor-13-fakeit.webp", w:1280, h:832, alt:"The darkened cabin with the text if only someone were trained in being a doctor, you know what they say, fake it till you make it", caption:"fake it till you make it"},
+             {src:"images/pretend-doctor-14-luggage.webp", w:1280, h:832, alt:"Open luggage with plaid shirts, a rubber duck, a toothbrush, and a do not open box marked with a gold star to click", caption:"grab your luggage"},
+             {src:"images/pretend-doctor-15-suitup.webp", w:1280, h:832, alt:"The mannequin dress-up screen again, now in the plane cabin, with the text it’s time to suit up", caption:"suit up"},
+             {src:"images/pretend-doctor-16-savesomeone.webp", w:1280, h:832, alt:"A syringe on a wooden table with the text you faced your fears to help save someone else!", caption:"face your fears to save someone else"},
+             {src:"images/pretend-doctor-17-diagnosis.webp", w:1280, h:832, alt:"The darkened cabin with the text quickly… write down your diagnosis! above an orange box to write in", caption:"write down your diagnosis"},
+             {src:"images/pretend-doctor-18-experiencing.webp", w:1280, h:832, alt:"The text the patient is experiencing, with three orange buttons: heart palpitations, heart stuff, and heart break", caption:"pick the right words"},
+             {src:"images/pretend-doctor-19-wow.webp", w:1280, h:832, alt:"The text wow!!! you might as well just be a doctor, with a next button", caption:"you might as well just be a doctor"},
+             {src:"images/pretend-doctor-20-proud.webp", w:1280, h:832, alt:"The text your parents should be proud, with a text from mom reading wow! we never doubted you and a reply reading thanks mom!", caption:"your parents should be proud"},
+             {src:"images/pretend-doctor-21-thanks.webp", w:1280, h:832, alt:"A pixel sky with a rainbow and the text thank you for playing! reminder: follow your dreams regardless of your parents’ expectations for you", caption:"thank you for playing!"}]},
       {h:"The mini-games I made", t:"I helped with a lot of the mini-games, and fully made two of them. In Dress Like a Doctor, you flip through hats, shirts, and pants to pick the correct outfit. In Face Your Fears, you get past a syringe by pressing the correct key, with a hint to look closely at it.",
         sub:{h:"from my workbook", grid:2, img:[{src:"images/36212397daef1103f65bdbe4aa3bb64c.webp", w:1072, h:1400, alt:"A pencil sketch titled clothing selection: a figure surrounded by hats, shirts, and pants to choose from", caption:"sketching the clothing selection"},
              {src:"images/1f8d99619d9371b0da454d3bbf100ecc.webp", w:1059, h:1400, alt:"Pencil sketches of syringes labeled with letters, a scared face, and an eye", caption:"sketching the syringe"}]},
         img:[{src:"images/454955fd98637a80146c811fff1d163e.webp", w:1600, h:1020, alt:"The Dress Like a Doctor mini-game: a mannequin in a closet wearing a propeller cap, a fruit t-shirt, and blue pants, with arrows to swap each piece and a select button", caption:"dress like a doctor"},
              {src:"images/ad1d4ee7292c03ecfc915a4b8fc4152f.webp", w:1600, h:1021, alt:"The Face Your Fears mini-game: a syringe marked with the letter A inside a blurry eye shape, with the text face your fears by pressing the correct key", caption:"face your fears"}]},
-      {h:"How I built it", t:["Animations between scenes, so the game feels alive as you move through it.", "Conditional variables that check your answers and send you to a “yay, correct!” or “incorrect, try again!” screen.", "Custom icons throughout."]},
+      {h:"How I built it", t:["The whole game runs in Figma, with animations between scenes so it feels alive as you move through it.", "Conditional variables in Figma check your answers and send you to a “yay, correct!” or “incorrect, try again!” screen.", "Custom icons throughout.", "Some assets, like the pixel graphics and the clothing pieces, were edited in Photoshop."]},
       {h:"More from the workbook", t:"Costume pieces, the escape-room-style bedroom, analog horror ideas, and a map of how the final test branches to right and wrong answers.", grid:4,
         img:[{src:"images/802d950daf7c5202b849e96370e89720.webp", w:1082, h:1400, alt:"Pencil sketches of doctor costume pieces: a surgical cap, a mask, scissors, and a stethoscope", caption:"costume pieces"},
              {src:"images/224fa38750bdecc9c3b06fb116885a8a.webp", w:1066, h:1400, alt:"A pencil sketch titled escape room theme, planning the bedroom, a laptop with a start button, and a prescription", caption:"planning the bedroom"},
@@ -1340,6 +1552,13 @@ function radial(rf, n=48, cx=0, cy=0){ const P=[]; for(let k=0;k<n;k++){ const a
 const circ = (r,cx=0,cy=0,n=40) => radial(()=>r,n,cx,cy);
 const ell = (rx,ry) => a => rx*ry/Math.sqrt((ry*Math.cos(a))**2 + (rx*Math.sin(a))**2);
 const rot = (P, deg, cx=0, cy=0) => { const t=deg*Math.PI/180, c=Math.cos(t), s=Math.sin(t); return P.map(([x,y])=>[cx+(x-cx)*c-(y-cy)*s, cy+(x-cx)*s+(y-cy)*c]); };
+// a smooth closed curve through points; a point written [x,y,1] stays sharp
+function spline(P, seg=8){ const n=P.length, out=[];
+  const tan=i=>{ if(P[i][2]) return [0,0]; const a=P[(i-1+n)%n], b=P[(i+1)%n]; return [(b[0]-a[0])*.5,(b[1]-a[1])*.5]; };
+  for(let i=0;i<n;i++){ const p0=P[i], p1=P[(i+1)%n], m0=tan(i), m1=tan((i+1)%n);
+    for(let k=0;k<seg;k++){ const t=k/seg, t2=t*t, t3=t2*t, h00=2*t3-3*t2+1, h10=t3-2*t2+t, h01=-2*t3+3*t2, h11=t3-t2;
+      out.push([h00*p0[0]+h10*m0[0]+h01*p1[0]+h11*m1[0], h00*p0[1]+h10*m0[1]+h01*p1[1]+h11*m1[1]]); } }
+  return out; }
 const centroid = P => [P.reduce((a,p)=>a+p[0],0)/P.length, P.reduce((a,p)=>a+p[1],0)/P.length];
 // flat shading like the poster's circle: a deep crescent on the lower right
 /* flat shading for fruit: the body in a darker shade, lit by a bigger circle up and to the left of it
@@ -1463,18 +1682,26 @@ function species(kind, c){
     case "grapes": { const G=[[-24,-16],[-8,-16],[8,-16],[24,-16],[-16,0],[0,0],[16,0],[-8,16],[8,16],[0,32]];
       return stem(0,-26,3,-42,4)+leaf(3,-36,-25,28,14)+G.map(([x,y])=>shadeBody(circ(10.5,x,y,24),f,d,2.4)+poly([[x-6,y-3],[x-4,y-6],[x-1,y-7],[x-3,y-4]],"#fff",'opacity=".8"')).join(""); }
     case "fig": return body(radial(a=>31+8*Math.sin(a)-4*Math.exp(-((a+Math.PI/2)**2)/.12),48,0,6))+shine([[-20,2],[-17,-9],[-10,-16],[-12,-8]])+stem(0,-12,1,-30,3.6)+leaf(1,-26,-30,22,11);
-    case "dragonfruit": {   // a dragonfruit: a pink egg-shaped body covered in curling pink scales with green tips, and a crown on top
-      const tipF="#9BD34A", tipD="#4F8A22", sc="#E4507A";
-      const bract=(x,y,a,L=17,W=10)=>{ const P=[], T=[]; for(let k=0;k<=12;k++){ const u=k/12, w=W/2*Math.sin(Math.PI*Math.min(1,u*1.15))*(1-u*.35); P.push([-w,-L*u]); } for(let k=12;k>=0;k--){ const u=k/12, w=W/2*Math.sin(Math.PI*Math.min(1,u*1.15))*(1-u*.35); P.push([w+(u*u*3),-L*u]); }
-        const tip=P.filter(([px,py])=>py<=-L*.5);
-        const R=Q=>rot(Q.map(([px,py])=>[x+px,y+py]),a+90,x,y);
-        return outlined(R(P),sc,d,1.8)+poly(R(tip),tipF,`stroke="${tipD}" stroke-width="1.4" stroke-linejoin="round"`); };
-      const egg2=[]; for(let k=0;k<48;k++){ const t=k/48*2*Math.PI, cx=Math.cos(t), sy=Math.sin(t); egg2.push([cx*31*(1+.07*sy), 2+sy*36]); }
-      let s=[[-142,24,14],[-38,24,14],[-178,22,13],[-2,22,13],[158,19,12],[22,19,12]].map(([a,L,W])=>{ const t=a*Math.PI/180; return bract(Math.cos(t)*21, 2+Math.sin(t)*26, a, L, W); }).join("");
-      s+=[[-122,22],[-90,27],[-58,22]].map(([a,L])=>bract(Math.cos(a*Math.PI/180)*7, -27, a, L, 14)).join("");
-      s+=shadeBody(egg2,f,d)+shine([[-22,-8],[-18,-20],[-10,-27],[-13,-18]]);
-      s+=[[-12,-2,-118,20,13],[12,4,-62,19,13],[-2,22,-96,18,12],[-19,22,-132,15,11],[19,26,-48,15,11]].map(([x,y,a,L,W])=>bract(x,y,a,L,W)).join("");
-      return s; }
+    case "dragonfruit": {   // a dragonfruit cut in half, drawn from a photo: an egg of pink rind, lopsided white flesh with black seeds, four green-tipped scales, two pink sheaths and three long leaves on top
+      const tipF="#A6D84E", tipD="#4F8A22", dirOf=a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)];
+      const blade=(B,dir,L,w,bend=0)=>{ const tg=[-dir[1],dir[0]], tip=[B[0]+dir[0]*L+tg[0]*bend,B[1]+dir[1]*L+tg[1]*bend];
+        const q=(sg)=>[B[0]+dir[0]*L*.5+sg*tg[0]*(w*.8+sg*bend*.35),B[1]+dir[1]*L*.5+sg*tg[1]*(w*.8+sg*bend*.35)];
+        return {P:spline([[B[0]+tg[0]*w,B[1]+tg[1]*w],q(1),[tip[0],tip[1],1],q(-1),[B[0]-tg[0]*w,B[1]-tg[1]*w]],7),B,tip,dir}; };
+      const darkHalf=S=>{ const t=[-S.dir[1],S.dir[0]], F=99, o=[S.B[0]-t[0]*.01,S.B[1]-t[1]*.01];   // the leaf's half on one side of its midline
+        return clipConvex(S.P,[o,[o[0]+S.dir[0]*F,o[1]+S.dir[1]*F],[o[0]-t[0]*F+S.dir[0]*F,o[1]-t[1]*F+S.dir[1]*F],[o[0]-t[0]*F,o[1]-t[1]*F]]); };
+      const tipOf=(S,fr)=>{ const x=S.B[0]+(S.tip[0]-S.B[0])*fr, y=S.B[1]+(S.tip[1]-S.B[1])*fr, dir=S.dir, tg=[-dir[1],dir[0]], F=99;
+        return clipConvex(S.P,[[x+tg[0]*F,y+tg[1]*F],[x+tg[0]*F+dir[0]*F,y+tg[1]*F+dir[1]*F],[x-tg[0]*F+dir[0]*F,y-tg[1]*F+dir[1]*F],[x-tg[0]*F,y-tg[1]*F]]); };
+      const pinkTip=(S,fr)=>{ const T=tipOf(S,fr); return poly(S.P,f,`stroke="${d}" stroke-width="2" stroke-linejoin="round"`)+(T.length>2?poly(T,tipF,`stroke="${tipD}" stroke-width="1.5" stroke-linejoin="round"`):""); };
+      const leafG=S=>poly(S.P,"#B5DB6A",`stroke="${tipD}" stroke-width="1.9" stroke-linejoin="round"`)+poly(darkHalf(S),"#7FB43A",'opacity=".9"');
+      let s=leafG(blade([-2,-40],dirOf(-105),33,3.5,-3))+leafG(blade([2,-40],dirOf(-73),28,3.4,3))+leafG(blade([0,-41],dirOf(-93),40,3.8,-3));   // the leaves
+      s+=pinkTip(blade([-4,-38],dirOf(-114),12.5,3.5,-1),.6)+pinkTip(blade([4,-38],dirOf(-66),12.5,3.5,1),.6);   // the pink sheaths around their base
+      [[[-18,-12],-116,25],[[-23,21],-150,20],[[20,-8],-64,26],[[23,27],-32,20]].forEach(([B,a,L])=>s+=pinkTip(blade(B,dirOf(a),L,4.2),.55));   // the scales
+      s+=poly(spline([[-3,45],[3,45],[3,49],[0,52,1],[-3,49]],5),"#7A5A2E",'stroke="#4A3420" stroke-width="1.3" stroke-linejoin="round"');   // the nub at the bottom
+      s+=shadeBody(spline([[0,-44],[6,-41],[11,-33],[20,-20],[27,-4],[29,14],[25,31],[15,43],[0,47],[-15,43],[-25,31],[-29,14],[-27,-4],[-20,-20],[-11,-33],[-6,-41]],8),f,d,2.6);   // the rind
+      s+=shadeBody(spline([[1.5,-28],[5.5,-24],[11,-17],[17,-9],[22.5,1],[25,13],[23,27],[15,37],[3,41.5],[-9,40],[-18,33],[-22,21],[-22.5,8],[-20,-3],[-14,-12],[-7,-20],[-2.5,-25]],8),"#FFFDF7","#DCD3CA",0);   // the flesh, reaching up the neck
+      [[-9,-10,10],[4,-12,-8],[13,-4,-14],[-15,1,16],[-3,-2,4],[8,5,-10],[-10,10,12],[17,10,-18],[1,13,0],[-16,19,18],[-6,21,6],[11,20,-12],[3,29,-4],[-10,31,10],[12,32,-14]]
+        .forEach(([x,y,a])=>s+=`<ellipse cx="${x}" cy="${y}" rx="1.6" ry="2.2" transform="rotate(${a} ${x} ${y})" fill="#2A1E1E"/>`);   // seeds, kept clear of the flesh's top
+      return `<g transform="translate(0,6) scale(.8)">${s+shine([[-24,6],[-23,-6],[-17,-17],[-20,-4]])}</g>`; }
     case "lime": { let s=""; for(let k=0;k<8;k++){ const a=k*Math.PI/4+Math.PI/8; s+=poly([[0,0],[Math.cos(a-.33)*27,Math.sin(a-.33)*27],[Math.cos(a+.33)*27,Math.sin(a+.33)*27]],l); }
       return body(circ(38))+poly(circ(31),"#F6FBEA")+s+poly(circ(4,0,0,10),"#F6FBEA"); }
     case "melon": { const R=[[-44,-8]]; for(let k=0;k<=16;k++){ const a=Math.PI*k/16; R.push([-Math.cos(a)*44, -8+Math.sin(a)*40]); } R.push([44,-8]);
@@ -1596,6 +1823,50 @@ function species(kind, c){
       let seeds=""; for(let k=0;k<14;k++){ const a=k*2*Math.PI/14, x=Math.cos(a)*19, y=Math.sin(a)*19; seeds+=poly(rot([[x-2,y-3],[x+2,y-3],[x,y+3]],a*57.3+90,x,y),"#2C8C94"); }
       return `<circle r="38" fill="#E8FBF6" stroke="#2FB6BE" stroke-width="3" stroke-dasharray="7 3"/><circle r="32" fill="${l}" stroke="${f}" stroke-width="2"/><circle r="11" fill="#F6FCEB"/>`+seeds+
         [0,1,2].map(k=>`<line x1="-40" y1="${-20+k*20}" x2="40" y2="${-20+k*20}" stroke="#2FB6BE" stroke-width="1" opacity=".35"/>`).join("")+sparkle(30,-34,10); }
+    case "wutpear": {   // wut.: a green pear with wormy, the sleepy pink striped worm, poking out of a hole in its side
+      const P=[], arc=(cx,cy,r,a0,a1,n)=>{ for(let k=0;k<n;k++){ const a=(a0+(a1-a0)*k/n)*Math.PI/180; P.push([cx+r*Math.cos(a), cy+r*Math.sin(a)]); } };
+      arc(-5,16,27,-30,210,30); arc(-5,-10,14,210,330,12);   // a teardrop: a small top and a round bottom, joined by their tangents
+      let s=body(P)+shine([[-27,10],[-25,-1],[-18,-14],[-17,-6],[-22,2]])+stem(-5,-22,-2,-38)+leaf(-2,-34,-25,26,13);
+      const O=radial(a=>8.2-.6*Math.cos(2*a),28,5.4,26.4);   // the hole's opening
+      s+=poly(radial(a=>10.5-.8*Math.cos(2*a),28,5,26),d)+poly(O,"#2E4A14");   // the hole: a dark rim, then the opening
+      const C=[[-1.5,33.5],[5.4,26.4],[12,19],[18.5,11.5],[23,3],[25,0]], W=[];   // it starts down inside the hole
+      for(let i=0;i<C.length-1;i++){ const p0=C[Math.max(0,i-1)], p1=C[i], p2=C[i+1], p3=C[Math.min(C.length-1,i+2)];
+        for(let k=0;k<6;k++){ const t=k/6, t2=t*t, t3=t2*t; W.push([0,1].map(j=>.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3))); } }
+      W.push(C[C.length-1]);
+      /* the worm comes out of the hole: it shows inside the opening, and past a line across the opening's middle, but
+         never over the near rim, so its body is cut cleanly by the hole's edge */
+      const [hx,hy]=C[1], u=[.69,-.72], q=[u[1],-u[0]], far=(k,m)=>[hx+q[0]*k+u[0]*m, hy+q[1]*k+u[1]*m];
+      const H=[far(-200,0),far(-200,200),far(200,200),far(200,0)], Hin=[far(-200,-200),far(-200,0),far(200,0),far(200,-200)];
+      const out=(P,fill)=>poly(clipConvex(P,H),fill)+poly(clipConvex(P,O),fill);
+      const wF="#F7A9C6", wD="#D4537E", wO="#A8355F";
+      s+=out(strip(W,13,13),wO);
+      let run=0; const band=k=>Math.floor(k/6.5)%2 ? wD : wF;
+      let seg=[W[0]], cur=band(0);
+      for(let i=0;i<W.length-1;i++){ run+=Math.hypot(W[i+1][0]-W[i][0], W[i+1][1]-W[i][1]); seg.push(W[i+1]);
+        if(i===W.length-2 || band(run)!==cur){ s+=out(strip(seg,9.4,9.4), cur); seg=[W[i+1]]; cur=band(run); } }   // bold stripes, by length along the worm, each drawn whole so no seams show
+      s+=poly(clipConvex(clipConvex(strip(W,13,13),O),Hin),"#2E4A14",'opacity=".5"');   // the part still down in the hole sits in its shadow
+      s+=`<circle cx="28" cy="-7" r="11.5" fill="${wF}" stroke="${wO}" stroke-width="2.6"/>`;   // the head
+      s+=`<path d="M 21.5 -8 q 2.4 2.3 4.8 0 M 30 -8 q 2.4 2.3 4.8 0 M 25.4 -1.8 q 2.6 2 5.2 0" fill="none" stroke="#7A2546" stroke-width="1.7" stroke-linecap="round"/>`;   // sleepy eyes and a smile
+      s+=shine([[20,-12],[23,-16],[27,-17.5],[24.5,-14.5]]);
+      return s; }
+    case "wuthook": {   // wut.: its mascot, a sleepy pink striped worm curled in the bend of a gray fishing hook (drawn small, then scaled 1.2x)
+      const hk=[[11,-40],[11,4]]; for(let k=1;k<=12;k++){ const t=k/12*Math.PI; hk.push([-7+18*Math.cos(t), 4+18*Math.sin(t)]); } hk.push([-25,-9]);
+      let s=poly(strip(hk,10,9),"#3E3838")+poly(strip(hk,5.6,5),"#8E8787");
+      s+=poly([[-25,-21],[-15,-6],[-35,-6]],"#3E3838")+poly([[-25,-16.2],[-18.6,-7.6],[-31.4,-7.6]],"#8E8787");   // the barb
+      s+=`<circle cx="11" cy="-43" r="5" fill="none" stroke="#3E3838" stroke-width="4.4"/><circle cx="11" cy="-43" r="5" fill="none" stroke="#8E8787" stroke-width="1.8"/>`;   // the eye
+      const C=[[-8,-2],[-11,12],[-4,23],[7,22],[12,14],[13,6]], W=[];
+      for(let i=0;i<C.length-1;i++){ const p0=C[Math.max(0,i-1)], p1=C[i], p2=C[i+1], p3=C[Math.min(C.length-1,i+2)];
+        for(let k=0;k<6;k++){ const t=k/6, t2=t*t, t3=t2*t; W.push([0,1].map(j=>.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3))); } }
+      W.push(C[C.length-1]);
+      const wF="#F7A9C6", wD="#D4537E", wO="#A8355F";
+      s+=poly(strip(W,15,11),wO)+`<circle cx="13" cy="6" r="5.5" fill="${wO}"/>`;
+      let run=0, band=k=>Math.floor(k/6.5)%2 ? wD : wF;
+      for(let i=0;i<W.length-1;i++){ s+=poly(strip([W[i],W[i+1]],11,10.4), band(run)); run+=Math.hypot(W[i+1][0]-W[i][0], W[i+1][1]-W[i][1]); }   // bold stripes, by length along the worm
+      s+=`<circle cx="13" cy="6" r="3.6" fill="${band(run)}"/>`;
+      s+=`<circle cx="-7" cy="-12" r="11.5" fill="${wF}" stroke="${wO}" stroke-width="2.6"/>`;   // the head
+      s+=`<path d="M -13.5 -13 q 2.4 2.3 4.8 0 M -5 -13 q 2.4 2.3 4.8 0 M -9.6 -6.8 q 2.6 2 5.2 0" fill="none" stroke="#7A2546" stroke-width="1.7" stroke-linecap="round"/>`;   // sleepy eyes and a smile
+      s+=shine([[-15,-17],[-12,-21],[-8,-22.5],[-10.5,-19.5]]);
+      return `<g transform="translate(0 8) scale(1.2)">${s+leaf(12,-47,-30,22,11)}</g>`; }
     case "starfruit": { const P=[]; for(let k=0;k<10;k++){ const a=-Math.PI/2+k*Math.PI/5, rr=k%2?19:41; P.push([Math.cos(a)*rr, Math.sin(a)*rr]); }
       return `<polygon points="${ptsStr(P)}" fill="${f}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/>`+poly(P.map(([x,y])=>[x*.42,y*.42]),l)+poly(circ(3.5,0,0,8),d); }
   }
@@ -1616,7 +1887,7 @@ const smallFruit = p => `<svg viewBox="-60 -64 120 120" aria-hidden="true">${fru
 const STEM={ default:[0,-38], logo:[0,-43],
   orange:[4,-47], tangerine:[2,-42], grapefruit:[0,-40], persimmon:[0,-30], kumquat:[2,-45], peach:[-2,-48], apple:[4,-44], pear:[3,-32],
   cherry:[3,-34], strawberry:[0,-27], chili:[-46,-44], banana:[-44,-27], lemon:[18,-27], lime:[0,-38], kiwi:[0,-38], starfruit:[0,-41],
-  dragonfruit:[0,-44], plum:[4,-46], grapes:[3,-42], fig:[1,-30], avocado:[2,-31], melon:[-6,-18], handbag:[0,-35], mushroom:[0,-34], fruitbag:[0,-48], lensnote:[1.6,-50], heartfruit:[2,-26], automaton:[1,-32], ecell:[10,-34], sunsetwave:[2.7,-39.3], cstand:[1,-36], starlie:[1,-32], holokiwi:[0,-38], walker:[-11,-28], tape:[7,-44] };
+  dragonfruit:[-4,-58.4], plum:[4,-46], grapes:[3,-42], fig:[1,-30], avocado:[2,-31], melon:[-6,-18], handbag:[0,-35], mushroom:[0,-34], fruitbag:[0,-48], lensnote:[1.6,-50], heartfruit:[2,-26], automaton:[1,-32], ecell:[10,-34], sunsetwave:[2.7,-39.3], cstand:[1,-36], starlie:[1,-32], holokiwi:[0,-38], walker:[-11,-28], tape:[7,-44], wuthook:[13.2,-49.6], wutpear:[-2,-38] };
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -1626,6 +1897,7 @@ const sortKey = p => p.end==="now" ? NOW : (p.end || p.date);   // fruit are ord
 for(let i=PROJECTS.length-1;i>=0;i--) if(PROJECTS[i].hidden) PROJECTS.splice(i,1);
 PROJECTS.forEach(p=>{ p.sections=(p.sections||[]).filter(s=>s.t!=null||(s.img&&s.img.length)||s.stats||s.sub); p.sections.forEach(s=>{ delete s.todo; }); });
 const isArt = p => p.category==="art";
+const artPieces=p=>p.sections.filter(s=>(s.img||[]).some(im=>im.src||im.poster));   // a piece needs something to show on its tile: a photo, or a video's poster
 PROJECTS.forEach(p=>{ if(isArt(p)) p.fruit="dragonfruit"; });   // art pieces live inside the one dragonfruit
 const byDate = [...PROJECTS].sort((a,b)=> sortKey(a).localeCompare(sortKey(b)) || a.date.localeCompare(b.date));
 const newestFirst = [...byDate].reverse();
@@ -1636,7 +1908,7 @@ const year = p => sortKey(p).slice(0,4);
 const yearLabel = p => { const a=p.date.slice(0,4); if(p.end==="now") return `${a}–now`; const b=(p.end||p.date).slice(0,4); return a===b ? a : `${a}–${b}`; };
 const esc = s => String(s).replace(/[&<>"]/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 /* headings and captions are lowercased by CSS; units, acronyms and note names keep their case (1 mg/L, sEMG, CAD, 3D, F3, 174 Hz, D-ring) */
-const KEEP_CASE=/(\b(?:mg\/L|sEMG|NMES|CAD|3D|F3|Hz|D-rings?|C-stand)\b|\b[A-G](?= minor\b))/g;
+const KEEP_CASE=/(\b(?:mg\/L|sEMG|NMES|CAD|3D|F3|Hz|D-rings?|C-stand|SWOT|GSLT|GSMST|VFX|ID|AP)\b|\b[A-G](?= minor\b))/g;
 const escKC = s => esc(s).replace(KEEP_CASE, '<span class="kc">$1</span>');
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const touchOnly = matchMedia("(hover: none)").matches;
@@ -1691,13 +1963,15 @@ function buildTree(){
       hooks.push(...pointsAlong(fp,22).slice(1));
     }
   });
-  const r2=[W*.86, groundY+50], r2t=[W*.87, groundY-(small?120:170)];
-  add([r2,[r2[0]-6,r2[1]-80],r2t], small?30:52, small?18:30, .3, .6);
-  add([[r2t[0],r2t[1]+30],[r2t[0]-W*.035,r2t[1]-24]], small?12:20, small?7:11, .8, .3);
-  hooks.push(...pointsAlong([r2,r2t],30).slice(2));
-  // the oldest project grows on the little sapling
-  const sapHooks=pointsAlong([r2,r2t],30).slice(2).concat([[r2t[0]-W*.035,r2t[1]-24]]);
-  const first=fruits[n-1]; first.fx=r2t[0]-(small?4:8); first.sapling=true;
+  // the little sapling: a gently bending stem that rises just past the dragonfruit, a twig to the left it hangs from, and a short shoot to the right
+  const first=fruits[n-1], r2=[W*.86, groundY+50], r2t=[W*.875, first.fy-r*1.75];
+  const sapH=r2[1]-r2t[1], sap=[r2,[r2[0]-(small?3:5),r2[1]-sapH*.4],[r2[0]+(small?4:7),r2[1]-sapH*.75],r2t];
+  const shoot=[[r2t[0]+(small?1:2),r2t[1]+sapH*.3],[r2t[0]+W*.012,r2t[1]+sapH*.2],[r2t[0]+W*.026,r2t[1]+sapH*.08]];
+  add(sap, small?26:44, small?8:12, .3, .6);
+  add(shoot, small?7:11, small?3:5, .85, .25);
+  hooks.push(...pointsAlong(sap,30).slice(2));
+  // the oldest project (the dragonfruit) hangs off to the left, from a twig that arches over from the stem (drawn with the other twigs)
+  first.fx=r2t[0]-r*1.4; first.sapling=true;
 
   // twigs to each fruit
   // each fruit hangs from its stem: the twig reaches the top of the fruit from a branch above or beside it
@@ -1705,7 +1979,11 @@ function buildTree(){
   fruits.forEach(f=>{
     const a=STEM[(f.p.logo?"logo":(f.p.fruit||SPECIES[f.p.id]))]||STEM.default;
     const tx=f.fx+a[0]*u, ty=f.fy+a[1]*u;                 // the stem tip
-    const pool=f.sapling?sapHooks:hooks;
+    if(f.sapling){
+      f.grow=.8;
+      add([[r2t[0]+1, f.fy-r*.7],[r2t[0]-r*.45, ty-r*.55],[tx-r*.1, ty-r*.3],[tx, ty+1.5*u]], small?10:15, small?4:6, f.grow, .35);
+      return; }
+    const pool=hooks;
     let best=null, bd=Infinity;
     const pick=(ok)=>pool.forEach(h=>{ if(!ok(h)) return; const dd=Math.hypot(h[0]-tx,(h[1]-ty)*1.15); if(dd<bd){bd=dd; best=h;} });
     pick(h=>h[1]<=ty+r*.35 && Math.abs(h[0]-tx)>r*.5);   // prefer a branch at or above the stem, off to one side
@@ -1730,6 +2008,10 @@ function buildTree(){
     const a=-90+(rand()-.5)*150, L=(small?18:30)+rand()*(small?12:22);
     leaves.push(`<g class="leaf" style="--delay:${((1.25+rand()*.6)*SPD).toFixed(2)}s">${leaf2(h[0],h[1],a,L,L*.55)}</g>`);
   });
+  // the sapling's young leaves: a pair at its tip, one at the end of the shoot, one low on the stem
+  const sl=small?.62:1;
+  [[r2t,-62,30],[r2t,-112,24],[shoot[2],-28,24],[sap[1],-150,22]].forEach(([h,a,L],k)=>
+    leaves.push(`<g class="leaf" style="--delay:${((1.35+k*.12)*SPD).toFixed(2)}s">${leaf2(h[0],h[1],a,L*sl,L*sl*.55)}</g>`));
   // tall grass blades
   const blades=[]; const br=rng(77);
   const wl=wrap.getBoundingClientRect().left;   // grass runs edge to edge of the screen
@@ -1782,7 +2064,7 @@ function buildTree(){
           </g>
         </g></svg></span>
       <span class="string"></span>
-      <span class="tag">${(p.hero&&p.hero.src)||(p.video&&p.video.thumb)?`<img class="tag-img" data-src="${(p.hero&&p.hero.src)?p.hero.src:p.video.thumb.src}" alt="" width="164" height="104">`:""}<b>${esc(p.title)}</b><i>${p.isArtFruit?"some of my art :)":`${yearLabel(p)}, ${esc(secLabel(p))}`}</i></span>
+      <span class="tag">${(p.hero&&p.hero.src)||(p.video&&p.video.thumb)?`<img class="tag-img" data-src="${(p.hero&&p.hero.src)?p.hero.src:p.video.thumb.src}" alt="" width="164" height="104"${p.hero&&p.hero.pos?` style="object-position:${p.hero.pos}"`:""}>`:""}<b>${esc(p.title)}</b><i>${p.isArtFruit?"some of my art :)":`${yearLabel(p)}, ${esc(secLabel(p))}`}</i></span>
     </a>`;
   }).join("");
 
@@ -2054,8 +2336,18 @@ function buildGroups(){
 function buildArt(){
   $("#artFruit").innerHTML=fruitInner(ART_FRUIT);
   /* a piece with a video says so; the rest still wait for photos */
-  const hasVideo=p=>!!p.video || p.sections.some(s=>(s.img||[]).some(im=>im.drive||im.vid));
-  $("#artGrid").innerHTML=newestFirst.filter(isArt).map(p=>`<a class="art-card" href="#${p.id}"><span class="art-ph" aria-hidden="true">${hasVideo(p)?"▶ watch the video":"photos coming soon"}</span><b>${esc(p.title)}</b><i>${yearLabel(p)}</i></a>`).join("");
+  const hasVideo=p=>!!p.video || p.sections.some(s=>(s.img||[]).some(im=>im.drive||im.vid||im.yt));
+  // each card shows the piece's cover: its thumb, its main photo, or the first video's poster
+  const artCover=p=>{ if(p.thumb) return p.thumb.src; if(p.hero) return p.hero.src; for(const s of p.sections) for(const im of (s.img||[])) if(im.poster) return im.poster; return ""; };
+  /* a gallery (two or more pieces) shows a contact sheet: up to four of its pieces at once, with "+N" for the rest */
+  const sheet=p=>{ let P=artPieces(p).map(s=>s.img[0]); if(P.length<2) return "";
+    const t=p.thumb&&P.findIndex(im=>(im.poster||im.src)===p.thumb.src); if(t>0) P=[P[t],...P.filter((_,k)=>k!==t)];
+    const n=Math.min(4,P.length), extra=P.length-n;
+    return `<span class="art-ph art-sheet m${n}" aria-hidden="true">${P.slice(0,n).map((im,k)=>`<span><img src="${im.poster||im.src}" alt="" loading="lazy">${k===n-1&&extra>0?`<b class="art-more">+${extra}</b>`:""}</span>`).join("")}</span>`; };
+  const count=p=>{ const n=artPieces(p).length; return n>1 ? ` · ${n} ${p.unit||"pieces"}` : ""; };
+  $("#artGrid").innerHTML=newestFirst.filter(isArt).map(p=>{ const c=artCover(p), sh=sheet(p);
+    if(sh) return `<a class="art-card" href="#${p.id}">${sh}<b>${esc(p.title)}</b><i>${yearLabel(p)}${count(p)}</i></a>`;
+    return `<a class="art-card" href="#${p.id}">${c ? `<span class="art-ph art-cover" aria-hidden="true"><img src="${c}" alt="" loading="lazy">${hasVideo(p)?`<span class="art-play">▶</span>`:""}</span>` : `<span class="art-ph" aria-hidden="true">${hasVideo(p)?"▶ watch the video":"photos coming soon"}</span>`}<b>${esc(p.title)}</b><i>${yearLabel(p)}</i></a>`; }).join("");
 }
 
 /* ---------- case study ---------- */
@@ -2089,7 +2381,7 @@ function renderCase(p){
       ? `<figure class="dfig" style="--ar:${(im.w/im.h).toFixed(4)}"><div class="dvid"><iframe src="https://drive.google.com/file/d/${esc(im.drive)}/preview" width="${im.w}" height="${im.h}" title="${esc(im.alt)}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div>${cap(im)}</figure>`
       : im.vid
       ? `<figure class="vfig" style="--ar:${(im.w/im.h).toFixed(4)}"><video src="${im.vid}"${im.poster?` poster="${im.poster}"`:""} width="${im.w}" height="${im.h}" playsinline ${im.loop ? (reduceMotion?"muted loop controls":"autoplay muted loop") : "controls"} preload="${im.loop?"auto":"metadata"}" aria-label="${esc(im.alt)}"></video>${cap(im)}</figure>`
-      : `<figure><img src="${im.src}"${dims(im)} alt="${esc(im.alt)}" loading="lazy">${cap(im)}</figure>`;
+      : `<figure><img src="${im.src}"${dims(im)}${im.bare?' class="bare"':""} alt="${esc(im.alt)}" loading="lazy">${cap(im)}</figure>`;   /* bare: a cut-out shape (a popup, a menu), shown without the photo box and shadow */
     const rows=(a,n=2)=>`<div class="sec-grid">${a.reduce((r,im,k)=>(k%n?r[r.length-1].push(im):r.push([im]),r),[]).map(r=>`<div class="sec-imgs ${r.length>1?(n>2?"n2 strip":"n2 big"):"n1"}">${r.map(fig).join("")}</div>`).join("")}</div>`;
     const per=g=>g===true?2:g;
     const sub=!s.sub ? "" : `<h3 class="sub-h">${escKC(s.sub.h)}</h3>${s.sub.t?`<p class="sub-t">${esc(s.sub.t)}</p>`:""}${rows(s.sub.img, per(s.sub.grid||3))}`;
@@ -2099,13 +2391,17 @@ function renderCase(p){
       : `<div class="sec-imgs n${s.img.length}${s.cols?" c"+s.cols:""}">${s.img.map(fig).join("")}</div>`;
     const todo=s.todo ? `<p class="todo">${esc(s.todo)}</p>` : "";
     const stats=!s.stats ? "" : `<div class="stats">${s.stats.map((x,k)=>`<p class="stat${k?"":" big"}"><b aria-hidden="true" data-n="${x.n}" style="min-width:${(x.show.length*.62).toFixed(2)}em">${esc(x.show)}</b><span class="sr-only">${esc(x.show)}</span><span>${esc(x.label)}</span></p>`).join("")}</div>${s.statsNote?`<p class="stats-note">${esc(s.statsNote)}</p>`:""}`;
+    const scr=!(s.screens||[]).length ? "" : `<p class="scr-note">scroll inside each page ↓</p><div class="screens">${s.screens.map(im=>(im.whole ? `<figure class="whole"><div class="screen${im.bare?" bare":""}"><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy"></div>${cap(im)}</figure>` : `<figure><div class="screen" tabindex="0" aria-label="${esc(im.alt)}, scrollable"><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy"></div>${cap(im)}</figure>`)).join("")}</div>`;   /* whole:true shows a short screen in full, smaller, with no scrolling. The frame sets the size, so no width/height here (they'd shrink the page inside it) */
     const bleed=s.bleed && (s.img||[]).length ? `<div class="bleed"><div class="bleed-row" aria-label="${esc(s.h)} photos">${s.img.map(fig).join("")}</div></div>` : "";
-    return {html:`<section class="sec" id="sec-${k}"><h2>${escKC(s.h)}</h2><div><div class="sec-txt">${stats}${body}${todo}</div>${bleed?"":imgs}${sub}</div></section>`, bleed};
+    return {html:`<section class="sec" id="sec-${k}"><h2>${escKC(s.h)}</h2><div><div class="sec-txt">${stats}${body}${todo}</div>${bleed?"":imgs}${scr}${sub}</div></section>`, bleed};
   };
   /* sections run down the bark rail; a full-bleed band breaks the rail, and it picks back up after */
   let story="", storyHTML="";
   p.sections.forEach((s,k)=>{ const r=sec(s,k); story+=r.html; if(r.bleed){ storyHTML+=`<div class="story">${story}</div>${r.bleed}`; story=""; } });
   if(story) storyHTML+=`<div class="story">${story}</div>`;
+  /* art with two or more pieces hangs as a gallery wall instead of the bark rail; tap a piece to see it big */
+  const wall=artWall(p);
+  if(wall) storyHTML=wall;
   const gal=(p.gallery||[]).map(g=>`
     <section class="gal"><h2>${esc(g.title)}</h2><p class="note2">${esc(g.note||"")}</p>
       ${g.kind==="screens"
@@ -2115,7 +2411,7 @@ function renderCase(p){
   const art = produceScale(p, c);
   /* the window's top bar: the fruit, the page's sections as tabs, and a close button */
   const bar=`<div class="win-bar"><span class="win-fruit" aria-hidden="true">${smallFruit(p)}</span>
-      <nav class="win-tabs" aria-label="Sections"><ol>${[...p.sections.map(s=>s.h), ...(p.gallery||[]).map(g=>g.title)].map((h,k)=>`<li><button type="button" data-k="${k}">${esc(h)}</button></li>`).join("")}</ol></nav>
+      <nav class="win-tabs" aria-label="Sections"><ol>${(wall?[]:[...p.sections.map(s=>s.h), ...(p.gallery||[]).map(g=>g.title)]).map((h,k)=>`<li><button type="button" data-k="${k}">${esc(h)}</button></li>`).join("")}</ol></nav>
       <button class="win-close" type="button" aria-label="Close and go back to the tree"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3 17 17M17 3 3 17" stroke="var(--brown)" stroke-width="2.6" stroke-linecap="round"/></svg></button><span class="win-grow" aria-hidden="true"><i class="twig"></i><i class="tip"></i></span></div>`;
   $("#case").innerHTML=`<div class="win" role="dialog" aria-modal="true" aria-labelledby="caseTitle" tabindex="-1">${bar}<div class="win-body">
     <header class="cs-hero"><div class="wrap">
@@ -2133,18 +2429,70 @@ function renderCase(p){
         <div class="cs-art"><svg viewBox="0 0 440 470" role="img" aria-label="${esc(p.title)} on a produce scale, ${esc(c.label)}, ${esc(p.when)}">${art}</svg></div>
       </div>
     </div></header>
-    <div class="wrap cs-body">
+    <div class="wrap cs-body${wall?" art-wide":""}">
       <div class="cs-cols">
         <div class="cs-main">
-          ${p.video ? `<figure class="hero-video"><div class="vid"${p.video.thumb?` data-thumb="${p.video.thumb.src}"`:""}><iframe src="https://www.youtube-nocookie.com/embed/${esc(p.video.id)}?rel=0" title="${esc(p.video.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div><figcaption><a href="https://www.youtube.com/watch?v=${esc(p.video.id)}" target="_blank" rel="noopener">watch on youtube</a></figcaption></figure>` : p.hero ? `<figure class="hero-img"><img src="${p.hero.src}"${p.hero.w?` width="${p.hero.w}" height="${p.hero.h}" style="--ar:${(p.hero.w/p.hero.h).toFixed(4)}"`:""} alt="${esc(p.hero.alt)}"></figure>` : (p.gallery||[]).length ? "" : `<div class="shot"><div><b>insert hero image here</b>a photo, render, or screen recording of “${esc(p.title)}”</div></div>`}
+          ${p.video ? `<figure class="hero-video"><div class="vid"${p.video.thumb?` data-thumb="${p.video.thumb.src}"`:""}><iframe src="https://www.youtube-nocookie.com/embed/${esc(p.video.id)}?rel=0" title="${esc(p.video.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div><figcaption><a href="https://www.youtube.com/watch?v=${esc(p.video.id)}" target="_blank" rel="noopener">watch on youtube</a></figcaption></figure>` : p.hero ? `<figure class="hero-img"><img src="${p.hero.src}"${p.hero.w?` width="${p.hero.w}" height="${p.hero.h}" style="--ar:${(p.hero.w/p.hero.h).toFixed(4)}"`:""} alt="${esc(p.hero.alt)}"></figure>` : ((p.gallery||[]).length || p.sections.some(x=>(x.img||[]).length)) ? "" : `<div class="shot"><div><b>insert hero image here</b>a photo, render, or screen recording of “${esc(p.title)}”</div></div>`}
           ${storyHTML}
         </div>
       </div>
       ${gal}
       ${nextCard(p)}
-      <p class="cs-end"><a class="btn btn-green" href="#tree">back to the tree</a><a class="btn btn-cream" href="#work">see every project</a></p>
+      <p class="cs-end">${isArt(p) ? `<a class="btn btn-green" href="#art">see the rest of my art</a>` : `<a class="btn btn-green" href="#tree">back to the tree</a><a class="btn btn-cream" href="#work">see every project</a>`}</p>
     </div></div></div>`;
   document.title=`${p.title.toLowerCase()} — bryan q. nguyen`;
+  artNow=wall?p:null;
+}
+
+/* ---------- the art wall: every piece at once, in columns, each tapping open into a viewer with its story ---------- */
+let artNow=null;
+function artWall(p){
+  if(!isArt(p)) return "";
+  const P=artPieces(p); if(P.length<2) return "";
+  const isVid=im=>!!(im.vid||im.yt||im.drive), vids=P.some(s=>isVid(s.img[0])), ar=s=>(s.img[0].w/s.img[0].h).toFixed(2);
+  /* pieces that all share one shape (like 16:9 films) sit in an even grid; mixed shapes pack into columns */
+  const even=P.every(s=>ar(s)===ar(P[0])) ? ` even c${P.length%3===0?3:2}` : "";
+  return `<p class="art-count">${P.length} pieces · tap one to ${vids?"play it":"see it big"}</p>
+    <div class="art-wall${even}">${P.map((s,k)=>{ const im=s.img[0], src=im.poster||im.src;
+      return `<figure><button class="art-tile" type="button" data-piece="${k}" aria-label="${esc(s.h?`open ${s.h}`:`open piece ${k+1}`)}"><img src="${src}" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" loading="lazy">${isVid(im)?'<span class="tile-play" aria-hidden="true"></span>':""}</button>${s.h?`<figcaption>${escKC(s.h)}</figcaption>`:""}</figure>`; }).join("")}</div>`;
+}
+document.addEventListener("click", e=>{ const t=e.target.closest(".art-tile"); if(t && artNow) openArt(artNow, +t.dataset.piece, t); });
+function openArt(p, start, from){
+  const P=artPieces(p), many=P.length>1; let i=start;
+  const box=document.createElement("div"); box.className="art-view"; box.setAttribute("role","dialog"); box.setAttribute("aria-modal","true");
+  box.innerHTML=`<div class="av-media"></div><div class="av-card"></div><button class="lb-close" aria-label="Close">×</button>
+    ${many?`<button class="lb-nav prev" aria-label="Previous piece">‹</button><button class="lb-nav next" aria-label="Next piece">›</button>`:""}`;
+  const media=box.querySelector(".av-media"), card=box.querySelector(".av-card"), prev=box.querySelector(".prev"), next=box.querySelector(".next");
+  const show=k=>{
+    i=(k+P.length)%P.length; const s=P[i], im=s.img[0];
+    const frame=src=>`<div class="av-frame" style="--ar:${(im.w/im.h).toFixed(4)}"><iframe src="${src}" title="${esc(im.alt)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
+    media.innerHTML=im.yt ? frame(`https://www.youtube-nocookie.com/embed/${esc(im.yt)}?rel=0${reduceMotion?"":"&autoplay=1"}`)
+      : im.drive ? frame(`https://drive.google.com/file/d/${esc(im.drive)}/preview`)
+      : im.vid
+      ? `<video src="${im.vid}"${im.poster?` poster="${im.poster}"`:""} width="${im.w}" height="${im.h}" controls playsinline${reduceMotion?"":" autoplay"} aria-label="${esc(im.alt)}"></video>`
+      : `<img src="${im.src}" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}">`;
+    const plates=s.sub&&s.sub.img ? `<p class="av-sub">${escKC(s.sub.h)}</p><div class="av-plates">${s.sub.img.map(x=>`<img src="${x.src}" width="${x.w}" height="${x.h}" alt="${esc(x.alt)}" loading="lazy">`).join("")}</div>` : "";
+    const ig=s.ig ? `<p class="av-note">(caption copied from my Instagram art account, <a href="https://www.instagram.com/p/${esc(s.ig)}/" target="_blank" rel="noopener">@non.mouse</a>)</p>` : "";
+    const yt=im.yt ? `<p class="av-yt"><a href="https://www.youtube.com/watch?v=${esc(im.yt)}" target="_blank" rel="noopener">watch on youtube</a></p>` : "";
+    card.innerHTML=`${s.h?`<h3>${escKC(s.h)}</h3>`:""}${s.y&&!s.ig?`<p class="av-yr">${esc(s.y)}</p>`:""}${s.t?`<p class="${s.ig?"av-ig":"av-t"}">${esc(s.t)}</p>`:""}${ig}${plates}${yt}${many?`<p class="av-count">${i+1} of ${P.length}</p>`:""}`;
+    box.setAttribute("aria-label", s.h || im.alt);
+  };
+  const close=()=>{ box.remove(); removeEventListener("keydown",onKey); document.body.style.overflow=""; from?.focus({preventScroll:true}); };
+  const onKey=ev=>{
+    if(ev.key==="Escape") close();
+    else if(many && ev.key==="ArrowRight" && !ev.target.closest?.("video")){ ev.preventDefault(); show(i+1); }
+    else if(many && ev.key==="ArrowLeft" && !ev.target.closest?.("video")){ ev.preventDefault(); show(i-1); }
+  };
+  box.addEventListener("click", ev=>{
+    if(ev.target.closest(".lb-nav")) show(i+(ev.target.closest(".next")?1:-1));
+    else if(ev.target.closest(".lb-close") || ev.target===box || ev.target===media) close();
+  });
+  let tx=null, ty=null;   // swipe between pieces
+  box.addEventListener("touchstart", ev=>{ if(ev.touches.length>1 || ev.target.closest(".av-card")) return; tx=ev.touches[0].clientX; ty=ev.touches[0].clientY; }, {passive:true});
+  box.addEventListener("touchend", ev=>{ if(tx===null) return; const dx=ev.changedTouches[0].clientX-tx, dy=ev.changedTouches[0].clientY-ty; tx=null;
+    if(many && Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)) show(i+(dx<0?1:-1)); });
+  addEventListener("keydown", onKey); document.body.style.overflow="hidden";
+  document.body.appendChild(box); show(i); box.querySelector(".lb-close").focus({preventScroll:true});
 }
 
 
@@ -2390,7 +2738,7 @@ function buildPicks(){
   const items=FEATURED.map(id=>PROJECTS.find(p=>p.id===id)).filter(Boolean);
   $("#picks").innerHTML=
     items.map((p,k)=>{ const im=(p.hero&&p.hero.src)?p.hero:(p.video&&p.video.thumb);   /* the photo is decorative here: the tile's text names the project */
-      return `<a class="pick" href="#${p.id}"><span class="ph">${im?`<img src="${im.src}" alt="" width="${im.w}" height="${im.h}" loading="lazy" decoding="async">`:""}<svg viewBox="-60 -64 120 120" aria-hidden="true"><image class="fshadow" x="-81" y="-82" width="168" height="168" data-shadow="${p.id}"/>${fruitInner(p)}</svg></span><span>${esc(PICK_LABEL[p.id]||p.title)}</span><span class="m">${esc(CATS[p.category].label)} · ${esc(yearLabel(p))}</span></a>`; }).join("");
+      return `<a class="pick" href="#${p.id}"><span class="ph">${im?`<img src="${im.src}" alt="" width="${im.w}" height="${im.h}"${im.pos?` style="object-position:${im.pos}"`:""} loading="lazy" decoding="async">`:""}<svg viewBox="-60 -64 120 120" aria-hidden="true"><image class="fshadow" x="-81" y="-82" width="168" height="168" data-shadow="${p.id}"/>${fruitInner(p)}</svg></span><span>${esc(PICK_LABEL[p.id]||p.title)}</span><span class="m">${esc(CATS[p.category].label)} · ${esc(yearLabel(p))}</span></a>`; }).join("");
   bakeShadows(items);   /* the same soft, baked silhouette shadow the tree's fruit use, under each tile's fruit */
 }
 /* ---------- staged reveal: the tree grows first, then the controls arrive ---------- */
@@ -2527,7 +2875,7 @@ function openLightbox(list, start, carousel){
   const center=()=>requestAnimationFrame(()=>{ box.scrollLeft=(box.scrollWidth-innerWidth)/2; box.scrollTop=(box.scrollHeight-innerHeight)/2; });
   const show=k=>{
     i=Math.max(0,Math.min(list.length-1,k));
-    const src=list[i]; im.src=src.src; im.alt=src.alt; box.setAttribute("aria-label",src.alt);
+    const src=list[i]; im.src=src.src; im.alt=src.alt; im.classList.toggle("bare", src.classList.contains("bare")); box.setAttribute("aria-label",src.alt);
     const c=src.closest("figure")?.querySelector("figcaption")?.innerHTML.replace(" (tap to enlarge)","")||"";
     cap.innerHTML=(c?c+". ":"")+"tap the photo to zoom in or out";
     if(many){ cnt.textContent=`${i+1} / ${list.length}`; prev.disabled=i===0; next.disabled=i===list.length-1; }
@@ -2731,13 +3079,16 @@ $("#case").addEventListener("click", e=>{
   if(e.target===e.currentTarget || e.target.closest(".win-close")) closeCase();
 });
 document.addEventListener("keydown", e=>{
-  if(e.key==="Escape" && !$("#case").hidden && !document.querySelector(".lightbox")){ e.preventDefault(); closeCase(); }
+  if(e.key==="Escape" && !$("#case").hidden && !document.querySelector(".lightbox, .art-view")){ e.preventDefault(); closeCase(); }
 });
 
 
 /* ---------- routing ---------- */
+const MOVED={"item-film":"short-films", "liebestraume":"short-films", "chili-oil":"short-films"};   // old links to pages that were folded into a group
 function route(){
-  const h=decodeURIComponent(location.hash.slice(1)), p=PROJECTS.find(x=>x.id===h);
+  const h0=decodeURIComponent(location.hash.slice(1));
+  if(MOVED[h0]){ history.replaceState(history.state,"","#"+MOVED[h0]); }
+  const h=MOVED[h0]||h0, p=PROJECTS.find(x=>x.id===h);
   try{ routeInner(h,p); } finally { prevHash=h; routedOnce=true; }
 }
 function routeInner(h,p){
