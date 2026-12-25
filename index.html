@@ -995,14 +995,14 @@ const PROJECTS = [
 
   /* the short films, one wall: each piece plays from YouTube (yt), with its frame as the poster */
   { id:"short-films", title:"Short films", unit:"films", category:"art", date:"2023-03", end:"2026-04", when:"2023 to 2026", role:"Filmmaker and editor",
-    summary:"Short films I’ve made, from my first finished one to a not-sponsored ad for chili oil.",
+    summary:"Short films I’ve made, from the first one I ever finished to a chili oil film. Both won awards.",
     thumb:{src:"images/film-item.webp", w:1600, h:900, alt:"Two people in black on a white background, with a countdown number above them"},
     sections:[
-      {h:"Not sponsored (Hot Boi Chili Oil)", y:"April 2026", t:null,
+      {h:"Not sponsored (Hot Boi Chili Oil)", y:"April 2026", t:"I made this for Stanford’s 2026 Poetry into Film contest, and it won the Jury Award!",
         img:[{yt:"yaRhG03XUbE", poster:"images/film-chili-oil.webp", w:1600, h:900, alt:"Video: not sponsored (Hot Boi Chili Oil), a short film. A jar of Hot Boi chili oil sits on a steel counter at night"}]},
       {h:"Item", y:"March 2024", t:"I made this in March 2024, and it was written, filmed and edited all in 3 days. It was very rushed and I’m not super happy with the end result, but I like the story I wrote. I’m also in it, and I am NOT an actor, so this was me stepping way out of my comfort zone.",
         img:[{yt:"mzZCRI_VoSE", poster:"images/film-item.webp", w:1600, h:900, alt:"Video: Item, a short film. Two people in black on a white background, with a countdown number above them"}]},
-      {h:"Liebesträume", y:"March 2023", t:"I filmed everything except the chess and coffee scenes, and edited basically all of it. I made it in March 2023, and it was the first short film I actually finished.",
+      {h:"Liebesträume", y:"March 2023", t:"I filmed everything except the chess and coffee scenes, and edited basically all of it. I made it in March 2023, and it was the first short film I actually finished. It won Best Cinematography, Best Picture and the Audience’s Choice Award at my high school, GSMST.",
         img:[{yt:"uW_E8zIsOC8", poster:"images/film-liebestraume.webp", w:1600, h:900, alt:"Video: Liebesträume, a short film. Two figures in hoodies by a car on a grey, rainy street"}]}
     ] },
 
@@ -1455,7 +1455,7 @@ const PROJECTS = [
 
   { id:"tape-measure", title:"Orange Leather Tape Measure", category:"physical", date:"2026-08", when:"August 2026",
     role:"Design & product development intern, Simone Accessories",
-    summary:"A leather tape measure I made by hand at the 0914 flagship atelier in Seoul, designed to look like an orange.",
+    summary:"A leather tape measure I made by hand at the 0914 flagship atelier in Seoul, designed to look like an orange. It was a silly little side project, but I really enjoy how it turned out.",
     hero:{src:"images/fe21b38a855736bf4d036abdb48f8585.webp", w:1170, h:877, alt:"The orange leather tape measure, hand-stitched with white thread and topped with a green leather leaf, with its tape pulled out"},
     sections:[{h:"The need",t:"At the 0914 flagship store atelier in Seoul, South Korea, we were taught to make leather tape measures by hand. I wanted to make mine more unique, so I designed it as an orange: a darker orange peel, a yellow interior, and a green leaf on top."},
       {h:"Design",t:"I picked out the leather and the thread colors myself. The metal tab that sticks out of the tape measure became the orange’s stem, and I designed a leaf to go with it. We weren’t taught how to add extra parts like that, so it took some thinking: I sketched the leaf on paper, traced it onto green leather, and poked six holes, spaced so I could weave the white thread through both the leaf and the orange leather."},
@@ -2425,8 +2425,8 @@ function renderCase(p){
           <p class="cs-sub">${esc(p.summary)}</p>
           <dl class="facts">
             <div><dt>section</dt><dd>${esc(secLabel(p))}</dd></div>
-            <div><dt>when</dt><dd>${esc(p.when)}</dd></div>
-            <div><dt>role</dt><dd>${esc(p.role)}</dd></div>${p.team?`<div><dt>team</dt><dd>${esc(p.team)}</dd></div>`:""}${p.tools?`<div><dt>tools</dt><dd>${esc(p.tools)}</dd></div>`:""}
+            ${isArt(p) ? "" : `<div><dt>when</dt><dd>${esc(p.when)}</dd></div>
+            <div><dt>role</dt><dd>${esc(p.role)}</dd></div>`}${p.team?`<div><dt>team</dt><dd>${esc(p.team)}</dd></div>`:""}${p.tools?`<div><dt>tools</dt><dd>${esc(p.tools)}</dd></div>`:""}
           </dl>
           ${p.link?`<div class="cs-link"><a class="btn btn-verm" href="${esc(p.link.href)}" target="_blank" rel="noopener">${esc(p.link.label)}</a></div>`:""}
         </div>
