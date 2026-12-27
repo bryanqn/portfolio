@@ -366,8 +366,6 @@ body.intro .fruit .ico svg{filter:none}
 .compose .slice{margin:0}
 .compose .slice-cap{margin:12px 0 0; max-width:26ch; text-align:left; line-height:1.4; height:4.4em; min-height:0}
 .bio{padding-bottom:0}
-.bio .motto{font:800 clamp(1.5rem,2.6vw,2.1rem)/1.1 var(--font); color:var(--green); text-shadow:.045em .055em 0 var(--soft-g); margin:6px 0 0}
-.bio .qa{margin:22px 0 10px}
 .about-b{display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:20px 40px; align-items:end; margin-top:clamp(10px,2vw,24px)}
 .bio p{font-size:clamp(1.05rem,1.4vw,1.2rem); line-height:1.5; margin:0 0 16px; font-weight:500; max-width:50ch}
 .bio .hello{font:700 clamp(1.4rem,2.6vw,2rem)/1.1 var(--font); color:var(--verm); margin:14px 0 18px; text-shadow:.045em .055em 0 var(--soft-o)}
@@ -390,10 +388,6 @@ body.intro .fruit .ico svg{filter:none}
 .slice .sb{font-weight:600; fill:#8A4B12}
 .slice-cap{margin:14px auto 0; max-width:36ch; font-weight:600; font-size:1.1rem; color:var(--brown); min-height:3em}
 .slice-cap b{color:var(--verm); font-weight:800}
-.qa{margin:0}
-.qa-actions{display:flex; flex-wrap:wrap; gap:16px 18px; margin-top:26px}
-.qa .sec p{font-size:1.12rem; font-weight:500; margin:0}
-.qa .motto{font:800 clamp(1.5rem,2.6vw,2.1rem)/1.1 var(--font) !important; color:var(--green); text-shadow:.045em .055em 0 var(--soft-g)}
 /* about me photos: prints hanging from a little twig, one per slice. They all hang from the same stem,
    the chosen slice's print in front; picking a new slice swings its print into place. */
 .pile{position:relative; aspect-ratio:4/5; width:100%; max-width:380px; justify-self:center}
@@ -745,7 +739,6 @@ figcaption{font-size:.9rem; font-weight:600; color:var(--brown-soft); margin-top
   .about-a, .about-b, .cs-grid, .foot-in{grid-template-columns:1fr}
   .foot ul{justify-self:start; text-align:left}
   .bio{padding-bottom:10px}
-  .qa{margin-bottom:10px}
   .cs-art svg{max-width:300px; margin:0}
 }
 @media (max-width: 560px){ .pager a{max-width:100%} }
@@ -900,14 +893,10 @@ body.pz.intro .fruit .ico svg{filter:none}
       <div class="about-a">
         <div class="bio">
           <h2 class="title" id="aboutTitle" tabindex="-1">about me</h2>
-          <p class="hello">i am a creative.</p>
-          <p>HELLO!! I’m Bryan, a junior at Stanford who’s interested in doing all sorts of things. I’m majoring in Design, focusing on physical design + manufacturing and sustainability, and minoring in Physics!</p>
-          <p>I love exploring where art, science, engineering, and human behavior overlap. I like taking on weird challenges, pushing limits, and finding the creative way through.</p>
-          <div class="story qa">
-            <section class="sec"><h2>what drives you?</h2><p>Doing what’s helpful to people, impactful, and silly.</p></section>
-            <section class="sec"><h2>one message for everyone?</h2><p class="motto">Making fun stuff is awesome.</p></section>
-          </div>
-          <div class="actions qa-actions">
+          <p class="hello">making fun stuff is awesome.</p>
+          <p>HELLO!! I’m Bryan, a junior at Stanford who makes physical things, digital things, and experiences for people to enjoy. I’m majoring in Design, focusing on physical design + manufacturing and sustainability, and minoring in Physics!</p>
+          <p>I love exploring where art, science, engineering, and human behavior overlap. I’m always down to take on weird challenges, push limits, and take the creative path through to the end.</p>
+          <div class="actions">
             <a class="btn btn-verm" href="mailto:bqn@stanford.edu">email me</a>
             <a class="btn btn-green" href="https://www.linkedin.com/in/bryan-q-nguyen/" target="_blank" rel="noopener">linkedin</a>
           </div>
@@ -1033,6 +1022,8 @@ const PROJECTS = [
     sections:[
       {ig:"DSgvhfAgHND", y:"2025", t:"MY KING FERN IS ALIVE 😭🙏🙏 #fionnaandcake #fionnaandcakeseason2 #adventuretime #fanart #finnmertens",
         img:[{src:"images/digital-art-king-fern.webp", w:1440, h:1440, alt:"Fern, a green character with shaggy pale-yellow hair tucked with white, blue and purple flowers, seen from behind over one shoulder"}]},
+      {y:"August 2025", t:"self portrait but whimsy",
+        img:[{src:"images/digital-art-self-portrait.webp", w:1139, h:1600, alt:"A painted self-portrait of Bryan winking behind round glasses and holding up a peace sign, with an orange-slice earring, a star necklace, and swirls of orange, blue and yellow behind"}]},
       {ig:"DHR2QAOSjAS", y:"2025", t:"haven’t done art in forever i started this in 2023 but I’m procrastinating on studying for finals so here is SPECTROLITE!! background took forever please appreciate it 🙏\n\n #stevenuniverse #stevenuniverseoc #rebeccasugar #fusion #digitalart",
         img:[{src:"images/digital-art-spectrolite.webp", w:1282, h:1600, alt:"A grinning fusion character with blue-streaked dark hair, a green shirt and patched two-tone pants, riding a pogo stick over a beach with rocky cliffs"}]},
       {ig:"C4OLwo5OEJe", y:"2024", t:"decided to redraw the post I made back in 2021 because of the new atla live action series!! i was also trying out a new style here but idk\n\n#avatar #avatarthelastairbender #waterbender #waterbending #atla #oc #atlafanart #procreate #digitalart",
@@ -1308,12 +1299,13 @@ const PROJECTS = [
              {src:"images/22dc455f39c027b8f5ecc94b6daba94f.webp", w:1073, h:1205, alt:"A sketch of glasses with a device on each arm vibrating toward a loud sound", caption:"directionality"}]}}
     ] },
 
-  { id:"wut", title:"Wut.", category:"uiux", date:"2026-03", when:"March 2026", role:"Designer, FigBuild 2026", team:"Ashley Havens, Neev Seedani", tools:"Figma, Figma Make",
+  { id:"wut", title:"Wut.", category:"uiux", date:"2026-03", when:"March 2026", role:"Designer, and the demo video’s writer, director and editor", team:"Ashley Havens, Neev Seedani", tools:"Figma, Figma Make",
     summary:"Your personal ragebait radar: a necklace and phone app that notice when your feed is baiting you into rage. Made with Ashley Havens and Neev Seedani at FigBuild 2026.",
     video:{id:"WbVvvKT6hRE", title:"wut. demo, FigBuild 2026", thumb:{src:"images/wut-title.webp", w:1600, h:900, alt:"The wut. title slide: the word wut. in black serif type on teal, the tagline your personal ragebait radar, and a sleepy pink worm mascot"}},
     link:{href:"https://devpost.com/software/wut-lac6fr", label:"See it on Devpost"},
     sections:[
       {h:"The need", t:"FigBuild is Figma’s design-a-thon for university students: one weekend, March 6 to 9, 2026, to build an original project in Figma. The 2026 prompt: design a speculative tool that tracks, measures, or visualizes something invisible about human sensory experience, and lets you detect, enhance, or change it, in service of a wellness goal or behavior change. We had to define who it’s for, the new “sense” and why it matters, three everyday use cases, the interface, and the safeguards, then present it all in a 3 to 5 minute demo video and a Figma Slides deck."},
+      {h:"What I made", t:["The demo video: I wrote, directed, and edited it.", "Wormy the worm: I came up with the mascot and drew the final vector in Figma.", "The reels demo: I made the animated reels app in Figma Make.", "The interactive app: I edited the UI of our working version in Figma Make."]},
       {h:"Our sense: spotting ragebait", t:"Ragebait is online content made on purpose to make you angry, so you click, comment, and share. It was Oxford’s 2025 Word of the Year. My team and I took on behavior change for 18 to 30 year olds in the US who spend a lot of time on short-form feeds like Instagram Reels, TikTok, and YouTube Shorts. With more AI-generated and misleading content in news and entertainment, we treated not getting ragebaited as a sense worth mastering, for better mental health and less unnecessary negativity.",
         img:[{src:"images/wut-ragebait.webp", w:1600, h:900, alt:"A red slide with the word ragebait four times and its definition: online content intentionally engineered to provoke anger, outrage, or frustration to drive clicks, comments, and shares, Oxford’s 2025 Word of the Year", caption:"ragebait, oxford’s 2025 word of the year"}]},
       {h:"Brainstorming", t:"We started on a whiteboard, listing senses beyond the usual five, like proprioception, interoception, and the feeling of time passing, then wellness goals and behaviors. Our first ideas of interest were sight, smell tracking, visual imaging, and familiarity. Along the way, we kept asking: would our audience actually benefit, how fun would it be to use, what already exists, and how could mastering a sense help healthy behavior grow?",
@@ -1326,16 +1318,16 @@ const PROJECTS = [
         img:[{src:"images/wut-name.webp", w:1600, h:900, alt:"An orange dictionary-style slide: wut, anger in German, genitive Wut, no plural. 1. rage, fury, outrage. 2. the sound you make when you see something rage-inducing. 3. an awesome mental wellness tool that keeps you informed and calm online", caption:"wut, n."}]},
       {h:"Look and feel", t:"Our moodboard mixed calm wellness apps with colorful body maps and auras. We called our palette Tropical Punch: orange, pink, yellow, and teal. Then we sketched an early stats screen, tried out the logo type, and iterated on the app’s notification.",
         img:[{src:"images/wut-moodboard.webp", w:1600, h:900, alt:"A slide with the design moodboard of wellness app screens and colorful body art, the Tropical Punch palette of orange, pink, yellow, and teal, an early sketch of a screen reading 4 times ragebaited in the last week, logo type experiments, and an early notification design", caption:"moodboard, palette, logo, and an early sketch"}]},
-      {h:"The mascot", t:"Ragebait is bait, so our mascot is a worm on a hook. It went from sketches of sleepy and grumpy faces, to two concepts (wormy and cheeky wormy), to the final design: Wormy the worm, a calm pink worm who wants you to rage less.",
+      {h:"The mascot", t:"Ragebait is bait, so I came up with a worm on a hook as our mascot. It went from sketches of sleepy and grumpy faces, to two concepts (wormy and cheeky wormy), to the final design, which I drew as a vector in Figma: Wormy the worm, a calm pink worm who wants you to rage less.",
         img:[{src:"images/wut-mascot.webp", w:1600, h:900, alt:"The mascot design slide: an early sketch page of worm faces, two concepts of a pink striped worm on a gray hook beside a chain, and the final welcome screen reading welcome to wut, rage less", caption:"from sketch to the final worm"}]},
-      {h:"The demo", t:"For the demo video, we built wut in Figma Make as a reels feed that plays out what happens while you scroll. A flying kitten gets fact-checked: cats can’t fly, and the video is AI-generated. When you start typing an angry reply in the comments, Wormy drops down on his hook and asks, “have you been baited?”, then finds the commenter has posted 67 near-identical comments and is probably a bot. And when the news is true, like 3 people arrested at a peaceful protest, Wormy tells you so and offers ways to take action.", grid:3,
+      {h:"The demo", t:"For the demo video, I made an animated reels feed in Figma Make that plays out what happens while you scroll. A flying kitten gets fact-checked: cats can’t fly, and the video is AI-generated. When you start typing an angry reply in the comments, Wormy drops down on his hook and asks, “have you been baited?”, then finds the commenter has posted 67 near-identical comments and is probably a bot. And when the news is true, like 3 people arrested at a peaceful protest, Wormy tells you so and offers ways to take action.", grid:3,
         img:[{src:"images/wut-demo-analyzing.webp", w:695, h:1430, bare:true, alt:"A phone showing a reel of a winged kitten from ai_wonders, with a wut notification analyzing content: video analytics, creator history, and comments checked, fact checking claims in progress, and Wormy hanging on a hook in the corner", caption:"wormy analyzes the flying kitten"},
              {src:"images/wut-demo-cat-fact.webp", w:695, h:1430, bare:true, alt:"The same kitten reel with a wut fact check: it is not biologically possible for cats to fly, the video is AI-generated and misleading", caption:"fact check: cats can’t fly"},
              {src:"images/wut-demo-baited.webp", w:695, h:1430, bare:true, alt:"An open comment section where you are typing a reply, are you serious?? that’s compl, to a comment calling believers idiots, while a bubble at the top asks have you been baited?", caption:"have you been baited?"},
              {src:"images/wut-demo-likely-ragebait.webp", w:695, h:1430, bare:true, alt:"The comment section with a wut notification, likely ragebait: this commenter has commented 67 times with similar ragebait-like messages and appears to be a bot hired by the creator to increase engagement", caption:"likely ragebait: a hired bot"},
              {src:"images/wut-demo-news-fact.webp", w:695, h:1430, bare:true, alt:"A news_now reel about 3 people arrested for peacefully protesting in Minnesota, with a wut fact check: this news is true, tap to learn how to take action", caption:"true news, a valid crash-out"},
              {src:"images/wut-demo-take-action.webp", w:695, h:1430, bare:true, alt:"The same news reel with a wut take action card offering three options: sign a petition, share to your story, and join a local group", caption:"ways to take action"}]},
-      {h:"The app", t:"We also built a working version of the app in Figma Make. Swipe past the landing screen, agree to the terms, and pair your wut necklace. Home shows how many times you got ragebaited this week. Patterns breaks it down by day, splits ragebaits from valid crash-outs, and shows where the spikes happen. Monitor watches your vitals live, and when your heart rate, brain activity, and sweat spike, Wormy calls it and names the likely ragebait. In settings you choose how sensitive Wormy is and what you want alerts for, and the menu has an unplug timer for when you need a break.", grid:4,
+      {h:"The app", t:"We also built a working version of the app in Figma Make, and I edited its UI. Swipe past the landing screen, agree to the terms, and pair your wut necklace. Home shows how many times you got ragebaited this week. Patterns breaks it down by day, splits ragebaits from valid crash-outs, and shows where the spikes happen. Monitor watches your vitals live, and when your heart rate, brain activity, and sweat spike, Wormy calls it and names the likely ragebait. In settings you choose how sensitive Wormy is and what you want alerts for, and the menu has an unplug timer for when you need a break.", grid:4,
         img:[{src:"images/wut-app-landing.webp", w:580, h:1258, bare:true, alt:"The app’s landing screen: wut. in large black serif type under a yellow sun, teal waves, the tagline your personal ragebait radar, and swipe down to begin", caption:"the landing screen"},
              {src:"images/wut-app-welcome.webp", w:580, h:1258, bare:true, alt:"The welcome screen on teal: Wormy hanging from a gray hook, welcome to wut, rage less, a terms and privacy checkbox, and a get started button", caption:"welcome: rage less"},
              {src:"images/wut-app-connected.webp", w:580, h:1258, bare:true, alt:"The pairing screen: a white check mark, connected! you’re all set, a continue to wut button, and the wut necklace card with its serial number", caption:"pairing the necklace"},

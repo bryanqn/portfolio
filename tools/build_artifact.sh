@@ -53,6 +53,7 @@ sed -E \
   -e 's#images/wut-moodboard\.webp#/_blob/0d6f9447f2b834a630011f9591825be1#g' \
   -e 's#images/wut-mascot\.webp#/_blob/07cddb6dd635bd09f96fe75114451089#g' \
   -e 's#images/digital-art-king-fern\.webp#/_blob/20e8bb90bf841fef320a0d01e96b9b7e#g' \
+  -e 's#images/digital-art-self-portrait\.webp#/_blob/63ec4b7c05814981bc57f38248ce288b#g' \
   -e 's#images/digital-art-waterbender\.webp#/_blob/b58e1f48001af7c8e66da6e0f937871e#g' \
   -e 's#images/digital-art-marcy-wu\.webp#/_blob/9b689354f0a4cb6c26c2d9537135cd62#g' \
   -e 's#images/digital-art-spectrolite\.webp#/_blob/8130ff0510f471debca79b7d260a2c36#g' \

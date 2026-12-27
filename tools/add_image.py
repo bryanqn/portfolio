@@ -4,8 +4,8 @@ and print the line to paste into a project's img list.
 
 usage: python3 tools/add_image.py photo.jpg [more.jpg ...] [--max 1600] [--quality 82] [--name custom-name]
 """
-import argparse, os, re, sys
-from PIL import Image, ImageOps
+import argparse, io, os, re, sys
+from PIL import Image, ImageCms, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "images")
@@ -23,10 +23,14 @@ def main():
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     for f in a.files:
-        im = ImageOps.exif_transpose(Image.open(f))
+        im = ImageOps.exif_transpose(Image.open(f)); icc = im.info.get("icc_profile")
         if im.mode in ("RGBA", "LA", "P"):
             im = im.convert("RGBA"); bg = Image.new("RGBA", im.size, (255, 255, 255, 255)); bg.alpha_composite(im); im = bg
+        gray_or_cmyk = im.mode in ("L", "CMYK")
         im = im.convert("RGB")
+        if icc and not gray_or_cmyk:   # iPhone photos and Procreate art use wide color: convert to sRGB so the colors stay right
+            try: im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(icc)), ImageCms.createProfile("sRGB"), outputMode="RGB")
+            except ImageCms.PyCMSError as e: print(f"# kept colors as they are for {f}: {e}", file=sys.stderr)
         im.thumbnail((a.max, a.max), Image.LANCZOS)
         name = slug(a.name if (a.name and len(a.files) == 1) else f)
         path = os.path.join(OUT, name + ".webp"); n = 2
