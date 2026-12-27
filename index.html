@@ -637,8 +637,9 @@ html.win-open{overflow:hidden}
 /* the art wall and its viewer */
 #case .wrap.art-wide{max-width:1120px}
 .art-count{margin:0 0 18px; color:var(--brown-soft); font-weight:600; font-size:.95rem; text-align:center}
-.art-wall{columns:3 250px; column-gap:30px}
-.art-wall.even{columns:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:30px}
+.art-wall{display:flex; gap:30px; align-items:flex-start}
+.art-col{flex:1 1 0; min-width:0}
+.art-wall.even{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:30px}
 .art-wall.even.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .art-wall.even figure{margin:0}
 @media (max-width:560px){ .art-wall.even, .art-wall.even.c3{grid-template-columns:1fr} }
@@ -707,6 +708,18 @@ html.win-open{overflow:hidden}
 .sec-imgs img.bare, .lightbox img.bare, .screen.bare{box-shadow:none; background:none}
 .sec .screens figure.whole{flex-basis:clamp(130px,15vw,170px)} .sec .screens .whole .screen{height:auto; overflow:visible}
 .sec .scr-note{font-size:.9rem; font-weight:600; color:var(--brown-soft); margin:18px 0 4px; text-align:center; max-width:none}
+.sec .sec-vside{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); column-gap:clamp(24px,3.5vw,44px); align-items:center}
+#case .sec .side-vid{margin:6px 0 12px; max-width:none}
+#case .sec .side-vid figcaption{font-size:.95rem}
+@media (max-width:760px){ .sec .sec-vside{display:block} #case .sec .side-vid{margin:14px 0 18px} }
+/* side:true puts one scrollable page beside the section's text, for background a reader can skip */
+.sec .sec-side{display:grid; grid-template-columns:minmax(0,1fr) clamp(220px,22vw,270px); grid-template-rows:auto 1fr; column-gap:clamp(24px,3.5vw,48px); align-items:start}
+.sec .sec-side .scr-note{grid-column:2; grid-row:1; margin:0; align-self:start}
+.sec .sec-side .sec-txt{grid-column:1; grid-row:1 / span 2}
+.sec .sec-side .screens{grid-column:2; grid-row:2; padding:6px 4px 10px; overflow:visible}
+.sec .sec-side .screens figure{flex:1 1 auto; margin:0}
+.sec .sec-side .screen{height:clamp(360px,34vw,440px)}
+@media (max-width:760px){ .sec .sec-side{display:block} .sec .sec-side .scr-note{margin:18px 0 4px} .sec .sec-side .screens figure{flex:0 0 min(260px,70vw); margin:0 auto} }
 figcaption{font-size:.9rem; font-weight:600; color:var(--brown-soft); margin-top:12px; text-transform:lowercase}
 .sheets{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; padding-bottom:20px}
 .sheets figure{margin:0}
@@ -1189,11 +1202,10 @@ const PROJECTS = [
     link:{href:"https://www.figma.com/proto/v9j4umY9pD6HIQ9wYby9p7/Bryan-Q-Nguyen--Copy-?page-id=23297%3A643&node-id=23297-784&viewport=226%2C115%2C0.11&t=74bx69ahq1zF6niK-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=23297%3A784", label:"Try the Figma prototype"},
     sections:[
       {h:"The need", t:"In Visual Frontiers (DESIGN 170), we each designed an entire website in Figma, building it up piece by piece over the quarter. We started by building an identity around ourselves, so I built mine around one of my favorite projects: the Walker Bottle, a water bottle you wear on the bottom of your shoes."},
-      {h:"Interviewing myself", t:[
+      {h:"Interviewing myself", side:true, t:[
         "First, I designed and answered a self-interview about the brand. My mission: keep silly products alive. The Walker Bottle is playful on purpose, but it solves a real annoyance: without a bag, a water bottle is easy to misplace and a pain to lug around, even when you want to stay hydrated.",
         "Why now: my video of it got over a million views on TikTok in June 2025, then millions more on Instagram that December. That’s when I realized the idea had real potential.",
         "Who it’s for: people who never buy one still enjoy the humor, and people who do get something lowkey useful.",
-        "The competition: side bags and belt clips. I admire how simple the belt holder is, but who thinks of a water bottle shoe? Only the most creative mind (me).",
         "My values: helpful, impactful, and silly. And if the brand had one message: making fun stuff is awesome."],
         screens:[{src:"images/walker-site-interview.webp", w:401, h:2461, alt:"A long page titled An interview with Bryan, with the quote Let’s bring a little fun back into our daily lives, followed by questions and answers about the Walker Bottle brand", caption:"the self-interview"}]},
       {h:"Sketching the logo", t:"I wanted the logo to combine several ideas, using positive and negative space. I filled a page with sketches on paper, then digitized five of them. My top two picks were a shoe silhouette, and a silly face whose tongue is shaped like a shoe.",
@@ -1224,7 +1236,7 @@ const PROJECTS = [
         sub:{h:"the popups", t:"Preorder opens a box with the price, a shoe size picker, and an email signup to walk taller in August 2026. Learn more explains the baffles inside oil tanker trucks that inspired the bottle’s anti-slosh design.", grid:2, img:[
              {src:"images/walker-site-popup-preorder.webp", w:1051, h:691, bare:true, alt:"The preorder popup: $149.99, Preorder now, Walk taller in August 2026, shoe size buttons, and an Enter email here field", caption:"preorder"},
              {src:"images/walker-site-learn-more.webp", w:1051, h:691, bare:true, alt:"The Learn more popup titled Oil Container Trucks - Baffles, with a diagram of liquid sloshing inside a tanker truck and a short explanation in Fira Code", caption:"learn more: baffles"}]}},
-      {h:"Telling a story", t:"Next, we had to tell a story. Mine is a silly, scripted interview with Bell, an enthusiastic Walker Bottle “customer,” who is just me. I set it up to look like a professional testimonial (the page swears he’s a real customer who volunteered, not a paid actor) and put it on the Reviews page, next to community reviews and a place to leave your own.",
+      {h:"Telling a story", yt:{id:"pNhrvUCkq4M", title:"Walker Bottle Mock Interview", caption:"bell’s interview"}, t:"Next, we had to tell a story. Mine is a silly, scripted interview with Bell, an enthusiastic Walker Bottle “customer,” who is just me. I set it up to look like a professional testimonial (the page swears he’s a real customer who volunteered, not a paid actor) and put it on the Reviews page, next to community reviews and a place to leave your own.",
         screens:[{src:"images/walker-site-page-bell.webp", w:640, h:1619, alt:"The Hear Bell’s story page, with a video still of the interview and a note that Bell is a real customer, not a paid actor", caption:"hear bell’s story"},
                  {src:"images/walker-site-page-reviews.webp", w:640, h:1871, alt:"The Community Reviews page with a star rating, a review box, and silly reviews from other customers", caption:"community reviews"}]},
       {h:"Showing information visually", t:"Then we had to convey information visually. Inspired by Giorgia Lupi’s data drawings, I compared the analytics of my Walker Bottle video on Instagram Reels and TikTok to show the Walker Bottle’s “consumer base” in a more interesting way: views, likes, gender, ages, and countries, with each platform’s numbers running off its own circle. I also laid out the same numbers as plain text, to compare the two ways of showing them.",
@@ -2372,6 +2384,8 @@ function nextCard(p){
   const j=(caseSeq+1)%seq.length, n=PROJECTS.find(x=>x.id===seq[j]), c=CATS[n.category];
   return `<a class="cs-next" href="#${n.id}" data-seq="${j}" style="--cc:${c.fill}"><span class="nx-lab">next project<i aria-hidden="true">→</i></span><span class="nx-t">${smallFruit(n)}<b>${esc(n.title)}</b></span><span class="nx-s">${esc(secLabel(n))} · ${esc(n.when)}</span></a>`;
 }
+/* a section's yt:{id, title, caption?} plays a YouTube video beside its text (below it on phones) */
+const ytFig=v=>`<figure class="hero-video side-vid"><div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?rel=0" title="${esc(v.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div><figcaption>${v.caption?`${escKC(v.caption)} · `:""}<a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">watch on youtube</a></figcaption></figure>`;
 function renderCase(p){
   const c=CATS[p.category], i=byDate.indexOf(p), older=byDate[i-1], newer=byDate[i+1];
   const sec=(s,k)=>{
@@ -2395,9 +2409,9 @@ function renderCase(p){
       : `<div class="sec-imgs n${s.img.length}${s.cols?" c"+s.cols:""}">${s.img.map(fig).join("")}</div>`;
     const todo=s.todo ? `<p class="todo">${esc(s.todo)}</p>` : "";
     const stats=!s.stats ? "" : `<div class="stats">${s.stats.map((x,k)=>`<p class="stat${k?"":" big"}"><b aria-hidden="true" data-n="${x.n}" style="min-width:${(x.show.length*.62).toFixed(2)}em">${esc(x.show)}</b><span class="sr-only">${esc(x.show)}</span><span>${esc(x.label)}</span></p>`).join("")}</div>${s.statsNote?`<p class="stats-note">${esc(s.statsNote)}</p>`:""}`;
-    const scr=!(s.screens||[]).length ? "" : `<p class="scr-note">scroll inside each page ↓</p><div class="screens">${s.screens.map(im=>(im.whole ? `<figure class="whole"><div class="screen${im.bare?" bare":""}"><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy"></div>${cap(im)}</figure>` : `<figure><div class="screen" tabindex="0" aria-label="${esc(im.alt)}, scrollable"><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy"></div>${cap(im)}</figure>`)).join("")}</div>`;   /* whole:true shows a short screen in full, smaller, with no scrolling. The frame sets the size, so no width/height here (they'd shrink the page inside it) */
+    const scr=!(s.screens||[]).length ? "" : `<p class="scr-note">${s.screens.length>1?"scroll inside each page":"scroll inside it"} ↓</p><div class="screens">${s.screens.map(im=>(im.whole ? `<figure class="whole"><div class="screen${im.bare?" bare":""}"><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy"></div>${cap(im)}</figure>` : `<figure><div class="screen" tabindex="0" aria-label="${esc(im.alt)}, scrollable"><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy"></div>${cap(im)}</figure>`)).join("")}</div>`;   /* whole:true shows a short screen in full, smaller, with no scrolling. The frame sets the size, so no width/height here (they'd shrink the page inside it) */
     const bleed=s.bleed && (s.img||[]).length ? `<div class="bleed"><div class="bleed-row" aria-label="${esc(s.h)} photos">${s.img.map(fig).join("")}</div></div>` : "";
-    return {html:`<section class="sec" id="sec-${k}"><h2>${escKC(s.h)}</h2><div><div class="sec-txt">${stats}${body}${todo}</div>${bleed?"":imgs}${scr}${sub}</div></section>`, bleed};
+    return {html:`<section class="sec" id="sec-${k}"><h2>${escKC(s.h)}</h2><div${s.side&&scr?' class="sec-side"':""}>${s.yt ? `<div class="sec-vside"><div class="sec-txt">${stats}${body}${todo}</div>${ytFig(s.yt)}</div>` : `<div class="sec-txt">${stats}${body}${todo}</div>`}${bleed?"":imgs}${scr}${sub}</div></section>`, bleed};
   };
   /* sections run down the bark rail; a full-bleed band breaks the rail, and it picks back up after */
   let story="", storyHTML="";
@@ -2446,7 +2460,22 @@ function renderCase(p){
     </div></div></div>`;
   document.title=`${p.title.toLowerCase()} — bryan q. nguyen`;
   artNow=wall?p:null;
+  if(wall) packWall(true);
 }
+/* mixed shapes pack into columns, but in reading order: each piece goes to the shortest column so far, so the first row
+   holds the newest pieces and the order runs left to right, top to bottom. Heights come from w/h, so it packs before images load */
+let wallCols=0;
+function packWall(force, tries=0){
+  const w=$("#case .art-wall:not(.even)"); if(!w) return;
+  if(!w.clientWidth){ if(tries<60) requestAnimationFrame(()=>packWall(force, tries+1)); return; }   /* the window may not be laid out yet */
+  const W=w.clientWidth, n=W>=810?3:W>=530?2:1; if(n===wallCols && !force) return; wallCols=n;
+  const figs=[...w.querySelectorAll("figure")].sort((a,b)=>a.dataset.k-b.dataset.k);
+  const cols=Array.from({length:n},()=>{ const c=document.createElement("div"); c.className="art-col"; return c; }), hs=Array(n).fill(0);
+  figs.forEach(f=>{ const im=f.querySelector("img"); let c=0; hs.forEach((h,j)=>{ if(h<hs[c]-.01) c=j; });
+    cols[c].appendChild(f); hs[c]+=im.height/im.width+(f.querySelector("figcaption")?.12:0)+.1; });
+  w.replaceChildren(...cols);
+}
+addEventListener("resize",()=>{ if(artNow) packWall(); });
 
 /* ---------- the art wall: every piece at once, in columns, each tapping open into a viewer with its story ---------- */
 let artNow=null;
@@ -2458,7 +2487,7 @@ function artWall(p){
   const even=P.every(s=>ar(s)===ar(P[0])) ? ` even c${P.length%3===0?3:2}` : "";
   return `<p class="art-count">${P.length} pieces · tap one to ${vids?"play it":"see it big"}</p>
     <div class="art-wall${even}">${P.map((s,k)=>{ const im=s.img[0], src=im.poster||im.src;
-      return `<figure><button class="art-tile" type="button" data-piece="${k}" aria-label="${esc(s.h?`open ${s.h}`:`open piece ${k+1}`)}"><img src="${src}" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" loading="lazy">${isVid(im)?'<span class="tile-play" aria-hidden="true"></span>':""}</button>${s.h?`<figcaption>${escKC(s.h)}</figcaption>`:""}</figure>`; }).join("")}</div>`;
+      return `<figure data-k="${k}"><button class="art-tile" type="button" data-piece="${k}" aria-label="${esc(s.h?`open ${s.h}`:`open piece ${k+1}`)}"><img src="${src}" width="${im.w}" height="${im.h}" alt="${esc(im.alt)}" loading="lazy">${isVid(im)?'<span class="tile-play" aria-hidden="true"></span>':""}</button>${s.h?`<figcaption>${escKC(s.h)}</figcaption>`:""}</figure>`; }).join("")}</div>`;
 }
 document.addEventListener("click", e=>{ const t=e.target.closest(".art-tile"); if(t && artNow) openArt(artNow, +t.dataset.piece, t); });
 function openArt(p, start, from){
