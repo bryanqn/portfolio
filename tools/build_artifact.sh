@@ -86,6 +86,8 @@ sed -E \
   -e 's#images/film-minecraft\.mp4#/_blob/6c8a1ff21b265aadf01fd82565e47ede#g' \
   -e 's#images/film-minecraft\.webp#/_blob/d7fbb151d1a57df1769215d19726759f#g' \
   -e 's#images/film-prism-plate-1\.webp#/_blob/0bea2946f647001527cc985dceb7a3c7#g' \
+  -e 's#images/fruiting-body-layers\.webp#/_blob/a47b0df370bd2f7e37cf9db0f5e3bd7b#g' \
+  -e 's#images/fruiting-body-overhang\.webp#/_blob/b7a5b7a5332560dc295172b36d1207fc#g' \
   -e 's#images/film-prism-plate-2\.webp#/_blob/6761fd0ade11ced0f31cd8da6d592624#g' \
   -e 's#images/film-prism\.mp4#/_blob/c0115931fc7dc253477e2c48c927d1f8#g' \
   -e 's#images/film-prism\.webp#/_blob/9873ac3394d747b67387c5b10ec420e9#g' \
