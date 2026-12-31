@@ -125,7 +125,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .cs-hero.wipe .facts > div:nth-child(2){animation-delay:.22s}
 .cs-hero.wipe .facts > div:nth-child(3){animation-delay:.28s}
 .cs-hero.wipe .facts > div:nth-child(4){animation-delay:.34s}
-.cs-hero.wipe .facts > div:nth-child(5){animation-delay:.4s}
+.cs-hero.wipe .facts > div:nth-child(n+5){animation-delay:.4s}
 .cs-hero.wipe .cs-link{animation-delay:.44s}
 .cs-hero.wipe + .cs-body .cs-main > :first-child{animation-delay:.5s; animation-duration:.7s}
 @keyframes dropIn{from{opacity:0; transform:translateY(-10px)} to{opacity:1; transform:none}}
@@ -205,7 +205,6 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 #picks .pick .ph svg{position:absolute; left:50%; bottom:-20px; translate:-50% 0; width:44px; height:44px; transform-origin:50% 35%; transition:scale .3s cubic-bezier(.2,.8,.2,1)}
 #picks .pick:hover .ph svg, #picks .pick:focus-visible .ph svg{scale:1.22}   /* hovering a tile grows its fruit a little */
 @media (prefers-reduced-motion:reduce){ #picks .pick .ph svg{transition:none} }
-#picks .pick .m{font-size:.8rem; font-weight:600; color:var(--brown-soft); margin-top:auto}   /* the section and year line up along the bottom of every tile */
 /* on phones the tiles become compact rows: fruit on the left, title and year beside it */
 @media (max-width:560px){
   #picks.picks{grid-template-columns:1fr; grid-auto-rows:auto; gap:10px; padding:0}
@@ -213,8 +212,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   #picks .pick{display:grid; grid-template-columns:76px minmax(0,1fr); column-gap:14px; row-gap:1px; align-items:center; padding:8px 14px 8px 8px; border-radius:14px; text-align:left; font-size:.98rem}
   #picks .pick .ph{grid-row:1 / 3; margin:0}
   #picks .pick .ph svg{left:auto; right:-9px; bottom:-7px; translate:none; width:26px; height:26px}
-  #picks .pick > span:not(.m){align-self:end}
-  #picks .pick .m{grid-column:2; align-self:start; margin-top:0; font-size:.76rem}
+  #picks .pick .nm{align-self:end}
 }
 /* in every project, a featured row's fruit gets a gold outline (as on the tree) and its year a gold "featured ·" */
 .group li.feat a .t svg{filter:drop-shadow(2px 0 0 var(--gold)) drop-shadow(-2px 0 0 var(--gold)) drop-shadow(0 2px 0 var(--gold)) drop-shadow(0 -2px 0 var(--gold))}
@@ -308,6 +306,7 @@ body.intro .fruit .ico svg{filter:none}
 .fruit .ico svg{transition:filter .25s}
 .fruit.dim .ico svg{filter:saturate(0)}
 .fruit.flyer{position:fixed; transform:none; z-index:100; pointer-events:none; transform-origin:0 0}
+.fruit .tag .sk{margin-top:6px}
 .fruit.flyer .tag, .fruit.flyer .string{display:none}
 .cs-fruit.hide{opacity:0}
 
@@ -357,6 +356,49 @@ body.intro .fruit .ico svg{filter:none}
 .group a .t svg{width:34px; height:34px; flex:none; overflow:visible}
 .group a:hover .t span{text-decoration:underline; text-underline-offset:3px}
 .group .y{font-weight:500; font-size:.88rem; color:var(--brown-soft); flex:none}
+/* skill tags: each skill has its own color, kept clear of the section colors. A row of pills filters the all projects list (featured stays as it is, above it); what doesn't match turns grey, as on the tree */
+.group a.tagged{display:grid; grid-template-columns:34px minmax(0,1fr) auto; column-gap:10px; row-gap:1px}   /* fruit, title and year, with the tags on their own line below */
+.group a.tagged .t{display:contents}
+.group a.tagged .t svg{grid-row:1 / 3}
+.group a.tagged .t > span, .group a.tagged .y{line-height:1.3}
+.group .sk{grid-column:2 / -1}
+/* a skill's color: a light wash with darker text, filled in when it's picked */
+.sk{display:flex; flex-wrap:wrap; gap:4px 5px}
+.chip{padding:1px 8px 2px; border-radius:999px; background:color-mix(in srgb, var(--sk) 15%, #FFFBF2); color:color-mix(in srgb, var(--sk) 88%, #000); font:600 .78rem/1.35 var(--font); text-transform:lowercase; text-decoration:none; white-space:nowrap; transition:background .2s, color .2s}
+.chip.on{background:var(--sk); color:#FFFBF2}
+.skills{display:flex; flex-wrap:wrap; align-items:center; gap:10px 10px; margin:16px 0 0}
+.skills .sk-lab{font-weight:700; color:var(--brown-soft); margin-right:3px; text-transform:lowercase}
+.sk-btn{all:unset; --sk:var(--brown); box-sizing:border-box; cursor:pointer; padding:5px 15px 6px; border-radius:999px; background:color-mix(in srgb, var(--sk) 15%, #FFFEFA); border:2.5px solid var(--sk); box-shadow:var(--hard-sm); font:700 1rem/1.2 var(--font); color:color-mix(in srgb, var(--sk) 88%, #000); text-transform:lowercase; white-space:nowrap; transition:transform .15s, box-shadow .15s, background .2s, color .2s}
+.sk-btn[data-sk=""]{background:#FFFEFA}
+.sk-btn:hover{transform:translate(-1px,-1px); box-shadow:3px 4px 0 #4B3129}
+.sk-btn[aria-pressed="true"]{background:var(--sk); color:#FFFBF2; transform:translate(1px,2px); box-shadow:none}
+.sk-btn:focus-visible{outline:3px solid var(--focus); outline-offset:3px}
+@media (max-width:560px){ .skills{gap:9px 8px} .skills .sk-lab{width:100%; margin-bottom:-3px} .sk-btn{padding:5px 12px 6px; font-size:.95rem} }
+/* featured: big square prints straight on the page, no card around them. The fruit hangs off the photo's corner; name, year and skills sit under it, lined up on the left */
+#picks .pick .m{font-size:.86em; font-weight:600; color:var(--brown-soft); display:block; margin:2px 0 0; white-space:nowrap}
+@media (min-width:561px){
+  #picks.picks{grid-auto-rows:auto; gap:30px clamp(18px,2.2vw,30px); margin-top:20px}
+  #picks .pick{align-items:stretch; gap:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none; text-align:left}
+  #picks .pick:hover{transform:none}
+  #picks .pick .ph{margin:0; box-shadow:var(--hard); transition:transform .12s, box-shadow .12s}
+  #picks .pick:hover .ph{transform:translate(2px,3px); box-shadow:var(--hard-sm)}
+  #picks .pick .ph img{border:0}
+  #picks .pick .ph svg{left:auto; right:12px; bottom:-13px; translate:none; width:50px; height:50px}
+  #picks .pick:focus-visible{outline-offset:7px}
+  #picks .pick .nm{margin-top:15px; font-size:1.06rem}
+  #picks .pick .sk{margin-top:7px}
+  #picks.picks{grid-template-columns:repeat(3,minmax(0,1fr))}   /* six equal prints, three and three: no project looks more important than another (Bryan's call) */
+}
+@media (min-width:561px) and (max-width:800px){ #picks.picks{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:560px){ #picks .pick .sk{grid-column:2; align-self:start; margin-top:4px} #picks .pick .chip{font-size:.74rem; padding:1px 7px 2px} }
+.group a{transition:opacity .25s}
+.group a.off{opacity:.3}
+.group a.off .t svg, .group li.feat a.off .t svg{filter:saturate(0)}
+.group a.off:is(:hover,:focus-visible){opacity:.75}
+.facts .sk-links{display:flex; flex-wrap:wrap; gap:6px; margin-top:5px}
+.facts .sk-links .chip{padding:3px 11px 4px; font-size:.95rem; font-weight:700}
+.facts .sk-links .chip:hover, .facts .sk-links .chip:focus-visible{background:var(--sk); color:#FFFBF2}
+@media (prefers-reduced-motion:reduce){ .sk-btn, .chip, .group a, #picks .pick .ph{transition:none !important} }
 
 /* about */
 .about-a{display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:30px clamp(30px,4vw,56px); align-items:center; padding-top:20px}
@@ -872,6 +914,7 @@ body.pz.intro .fruit .ico svg{filter:none}
         </div></div>
         <div class="start-here all-here"><div class="start-in">
           <div class="start-head"><h3 class="start-title">all projects</h3><p class="start-sub">by section, newest first</p></div>
+          <div class="skills" id="skills" role="group" aria-label="Filter all projects by skill"></div>
           <div class="groups" id="groups"></div>
         </div></div>
       </div>
@@ -952,8 +995,8 @@ const SPECIES = {
 };
 
 /* your top projects: bigger on the tree, star sticker, always-labeled, listed first */
-const FEATURED = ["simone","fruiting-body","walker-bottle","walker-bottle-website","designathon-2026"];
-const PICK_LABEL = { "simone":"the starlie", "fruiting-body":"fruiting body bag", "walker-bottle":"the walker bottle", "walker-bottle-website":"walker bottle website", "designathon-2026":"webpets with framer" };
+const FEATURED = ["simone","fruiting-body","walker-bottle","me102","walker-bottle-website","designathon-2026"];
+const PICK_LABEL = { "simone":"the starlie", "fruiting-body":"fruiting body bag", "walker-bottle":"the walker bottle", "me102":"sunset phone stand", "walker-bottle-website":"walker bottle website", "designathon-2026":"webpets with framer" };
 
 const PROJECTS = [
   { id:"vfx", title:"VFX", unit:"videos", category:"art", date:"2024-02", end:"2025-08", when:"2024 to 2025", role:"VFX artist and editor",
@@ -1114,7 +1157,7 @@ const PROJECTS = [
 
   { id:"walker-bottle", title:"The Walker Bottle", category:"physical", date:"2025-04", end:"now", when:"Spring 2025 to now", role:"Independent design project",
     summary:"A water bottle you wear instead of carry: a shoe attachment with a built-in water reservoir. The v1 video went viral, with 8.7M views on Instagram, and I’m now building a semi-working v2.",
-    video:{id:"1165Bm_-jPg", title:"The Walker Bottle video", thumb:{src:"images/e18f7b62484db9068db6b2a58cba13fe.webp", w:720, h:404, alt:"Bryan giving a thumbs up next to the Walker Bottle poster, with a caption that reads walker bottleeeeeee"}},
+    video:{id:"1165Bm_-jPg", title:"The Walker Bottle video", thumb:{src:"images/e18f7b62484db9068db6b2a58cba13fe.webp", pos:"100% 50%", w:720, h:404, alt:"Bryan giving a thumbs up next to the Walker Bottle poster, with a caption that reads walker bottleeeeeee"}},
     sections:[
       {h:"The need", t:"The Walker Bottle started in Spring 2025 with a Visual Thinking (DESIGN 11) prompt: design around “a bug,” something that bugs you in your daily life. Mine was water bottles. Without a bag, carrying one around all day is annoying, but if you leave it behind, you end up a little dehydrated. When I talked about it with friends, they felt the same way, and a lot of them said they often misplace or lose their bottles and have to buy new ones. That isn’t sustainable: a reusable bottle has to be used for years to make up for its environmental cost and actually beat single-use bottles. These were casual conversations, not real interviews, so the need wasn’t well researched yet. The real test came later."},
       {h:"The idea", t:"So I designed a water bottle you wear instead of carry. It attaches to the bottom of your shoes, so you’re hands-free, a little taller, and (I’d argue) a little happier. And you can’t forget it at home, because you’re already wearing it. When you get thirsty, you take a sip at shoe-tying height with a straw that extends up to you. It’s playful on purpose: I want to keep silly products alive and bring a little fun back into our daily lives.",
@@ -1247,9 +1290,9 @@ const PROJECTS = [
     ] },
 
   { id:"me102", title:"Sunset Phone Stand", category:"physical", date:"2026-09", end:"2026-12", when:"September to December 2026",
-    role:"Designer & builder, ME102: Foundations of Product Realization",
+    role:"Designer & builder, ME102: Foundations of Product Realization", tools:"Fusion 360, laser cutting",
     summary:"A laser-cut birch plywood phone stand that looks like a sunset on a beach, and folds flat to go in your bag.",
-    hero:{src:"images/8176bd77a7c1a64a5d82dc0184c6ceb0.webp", w:1200, h:1120, alt:"The Sunset Phone Stand holding a red phone upright, with wavy plywood arms and a sun-shaped support arm"},
+    hero:{src:"images/8176bd77a7c1a64a5d82dc0184c6ceb0.webp", pos:"50% 100%", w:1200, h:1120, alt:"The Sunset Phone Stand holding a red phone upright, with wavy plywood arms and a sun-shaped support arm"},
     sections:[
       {h:"The need", t:["The ME102: Foundations of Product Realization prompt: design and build a phone stand with at least two stable positions.", "A compact state that fits in a 1 × 4 × 5 in. space and survives a bag, with every part still attached.", "Laser-cut birch plywood only, with no adhesives or 3D-printed parts.", "At least one metal shaft as a pivot, and a $10 budget for parts.", "My own goal on top of that: make it artistic."]},
       {h:"The idea", t:"In its compact state, the stand is a little scene for your desk: a sandy shoreline on the left, layered waves on the right, and a setting sun in the middle. I wanted it to be both functional and memorable. A fun design is what makes a product feel personal, and I’d rather use a stand that tells a small story on my desk than one that only holds my phone.",
@@ -1920,7 +1963,7 @@ const year = p => sortKey(p).slice(0,4);
 const yearLabel = p => { const a=p.date.slice(0,4); if(p.end==="now") return `${a}–now`; const b=(p.end||p.date).slice(0,4); return a===b ? a : `${a}–${b}`; };
 const esc = s => String(s).replace(/[&<>"]/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 /* headings and captions are lowercased by CSS; units, acronyms and note names keep their case (1 mg/L, sEMG, CAD, 3D, F3, 174 Hz, D-ring) */
-const KEEP_CASE=/(\b(?:mg\/L|sEMG|NMES|CAD|3D|F3|Hz|D-rings?|C-stand|SWOT|GSLT|GSMST|VFX|ID|AP)\b|\b[A-G](?= minor\b))/g;
+const KEEP_CASE=/(\b(?:mg\/L|sEMG|NMES|CAD|3D|F3|Hz|D-rings?|C-stand|SWOT|CMF|UX\/UI|GSLT|GSMST|VFX|ID|AP)\b|\b[A-G](?= minor\b))/g;
 const escKC = s => esc(s).replace(KEEP_CASE, '<span class="kc">$1</span>');
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const touchOnly = matchMedia("(hover: none)").matches;
@@ -2076,7 +2119,7 @@ function buildTree(){
           </g>
         </g></svg></span>
       <span class="string"></span>
-      <span class="tag">${(p.hero&&p.hero.src)||(p.video&&p.video.thumb)?`<img class="tag-img" data-src="${(p.hero&&p.hero.src)?p.hero.src:p.video.thumb.src}" alt="" width="164" height="104"${p.hero&&p.hero.pos?` style="object-position:${p.hero.pos}"`:""}>`:""}<b>${esc(p.title)}</b><i>${p.isArtFruit?"some of my art :)":`${yearLabel(p)}, ${esc(secLabel(p))}`}</i></span>
+      <span class="tag">${(p.hero&&p.hero.src)||(p.video&&p.video.thumb)?`<img class="tag-img" data-src="${(p.hero&&p.hero.src)?p.hero.src:p.video.thumb.src}" alt="" width="164" height="104"${p.hero&&p.hero.pos?` style="object-position:${p.hero.pos}"`:""}>`:""}<b>${esc(p.title)}</b><i>${p.isArtFruit?"some of my art :)":yearLabel(p)}</i>${skillLine(p)}</span>
     </a>`;
   }).join("");
 
@@ -2335,12 +2378,44 @@ function applyFilter(pull){
   document.querySelectorAll(".fruit").forEach(f=>{ const dim=!!active && (active==="featured" ? !f.classList.contains("feat") : (f.dataset.cat!==active && !f.dataset.also.split(" ").includes(active))); f.classList.toggle("dim",dim); dim?f.setAttribute("tabindex","-1"):f.removeAttribute("tabindex"); });
 }
 
+/* ---------- skills: what a project shows a recruiter, on top of its section. Each has its own link, like #work/cmf ---------- */
+const SKILLS={   // named the way job postings name the role. Each color stays clear of the section colors, the gold and the pink
+  "industrial-design":{label:"industrial design", c:"#2F6FA3"},   // blueberry
+  "cmf":{label:"CMF + soft goods", c:"#93552B"},   // cinnamon
+  "ux-ui":{label:"UX/UI", c:"#137C74"},   // teal
+  "brand":{label:"brand + video", c:"#B02A20", art:true},   // cherry. art: the films, VFX and animations count here too
+  "experience-design":{label:"experience design", c:"#7A6A0C"} };   // olive
+const SKILLS_OF={   // the strongest one first
+  "simone":["industrial-design","cmf"], "fruiting-body":["cmf","industrial-design"], "tape-measure":["cmf"],
+  "walker-bottle":["industrial-design","brand"], "me102":["industrial-design"], "crab-rave":["industrial-design"],
+  "avant-garden":["experience-design"], "walker-bottle-website":["brand","ux-ui"], "wut":["ux-ui","brand"],
+  "designathon-2026":["ux-ui","experience-design"], "designathon-2025":["ux-ui"], "dare-2-care":["ux-ui","industrial-design"], "pretend-doctor":["ux-ui","experience-design"] };
+const skillsOf=p=>SKILLS_OF[p.id]||[];
+const inSkill=k=>newestFirst.filter(p=>!p.hidden && skillsOf(p).includes(k)).sort((a,b)=>Object.keys(CATS).indexOf(a.category)-Object.keys(CATS).indexOf(b.category));   // physical first, then digital
+const chip=(k,tag="span",attr="")=>`<${tag} class="chip" data-sk="${k}" style="--sk:${SKILLS[k].c}"${attr}>${escKC(SKILLS[k].label)}</${tag}>`;
+const skillLine=p=>skillsOf(p).length ? `<span class="sk">${skillsOf(p).map(k=>chip(k)).join(" ")}</span>` : "";
+let skill="";
+function buildSkills(){
+  const box=$("#skills");
+  box.innerHTML=`<span class="sk-lab" aria-hidden="true">skills</span><button type="button" class="sk-btn" data-sk="" aria-pressed="true">all</button>`+Object.entries(SKILLS).map(([k,v])=>`<button type="button" class="sk-btn" data-sk="${k}" aria-pressed="false" style="--sk:${v.c}">${escKC(v.label)}</button>`).join("")+`<span class="sk-count sr-only" role="status"></span>`;
+  box.addEventListener("click",e=>{ const b=e.target.closest(".sk-btn"); if(!b) return; const k=b.dataset.sk===skill ? "" : b.dataset.sk;   // tapping the picked one clears it
+    setSkill(k); history.replaceState(history.state,"",k?"#work/"+k:"#work"); prevHash=location.hash.slice(1); });
+}
+function setSkill(k){
+  skill=SKILLS[k] ? k : "";
+  document.querySelectorAll(".sk-btn").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.sk===skill)));
+  document.querySelectorAll('#groups a[href^="#"]').forEach(a=>{ const p=PROJECTS.find(x=>"#"+x.id===a.getAttribute("href")); a.classList.toggle("off", !!skill && !(p ? skillsOf(p).includes(skill) : SKILLS[skill].art)); });
+  document.querySelectorAll("#groups .chip").forEach(t=>t.classList.toggle("on", !!skill && t.dataset.sk===skill));
+  const n=skill ? inSkill(skill).length : 0;
+  $(".sk-count").textContent=skill ? `${n} project${n===1?"":"s"}${SKILLS[skill].art?" + my films":""}` : "";
+}
+
 /* ---------- every project ---------- */
 function buildGroups(){
   $("#groups").innerHTML=Object.entries(CATS).filter(([k])=>k!=="art").map(([k,c])=>{
     const items=newestFirst.filter(p=>p.category===k); if(!items.length) return "";   // newest first; featured rows stay in date order, just highlighted
     return `${k==="science"?'<div class="group-stack">':""}<div class="group"><h3>${dotSwatch(k)}${esc(c.label)}</h3><ul>${
-      items.map(p=>`<li${FEATURED.includes(p.id)?' class="feat"':""}><a href="#${p.id}"><span class="t">${smallFruit(p)}<span>${esc(p.title)}${FEATURED.includes(p.id)?'<span class="sr-only"> (featured)</span>':""}</span></span><span class="y">${yearLabel(p)}</span></a></li>`).join("")}</ul></div>`;
+      items.map(p=>`<li${FEATURED.includes(p.id)?' class="feat"':""}><a href="#${p.id}"${skillsOf(p).length?' class="tagged"':""}><span class="t">${smallFruit(p)}<span>${esc(p.title)}${FEATURED.includes(p.id)?'<span class="sr-only"> (featured)</span>':""}</span></span><span class="y">${yearLabel(p)}</span>${skillLine(p)}</a></li>`).join("")}</ul></div>`;
   }).join("")+`<div class="group"><h3><svg viewBox="-60 -64 120 120" aria-hidden="true">${fruitInner(ART_FRUIT)}</svg>${esc(CATS.art.label)}</h3><ul><li><a href="#art"><span class="t"><span>view some of my art :)</span></span></a></li></ul></div>${newestFirst.some(p=>p.category==="science")?"</div>":""}`;   /* closes the sciences + art column */
   buildArt();
 }
@@ -2366,7 +2441,7 @@ function buildArt(){
 /* "next project": only for a window opened from every project. It follows what comes next on that page:
    the featured tiles in order, then the section lists, wrapping back to the top */
 let caseFromWork=false, caseSeq=-1, workClick=null;
-const workSeq=()=>[...document.querySelectorAll('#picks a.pick, #groups a[href^="#"]')].map(a=>a.getAttribute("href").slice(1)).filter(id=>PROJECTS.some(x=>x.id===id && !isArt(x)));
+const workSeq=()=>[...document.querySelectorAll(skill && !workClick?.closest("#picks") ? '#groups a[href^="#"]:not(.off)' : '#picks a.pick, #groups a[href^="#"]')].map(a=>a.getAttribute("href").slice(1)).filter(id=>PROJECTS.some(x=>x.id===id && !isArt(x)));
 document.addEventListener("click", e=>{ const a=e.target.closest('[data-page="work"] a[href^="#"]'); if(a) workClick=a; }, true);
 function seqStart(id){   // where on the page this window was opened from: a featured tile, or a row in the lists
   const seq=workSeq(), fromPick=workClick && workClick.closest("#picks") && workClick.getAttribute("href")==="#"+id;
@@ -2436,7 +2511,7 @@ function renderCase(p){
           <dl class="facts">
             <div><dt>section</dt><dd>${esc(secLabel(p))}</dd></div>
             ${isArt(p) ? "" : `<div><dt>when</dt><dd>${esc(p.when)}</dd></div>
-            <div><dt>role</dt><dd>${esc(p.role)}</dd></div>`}${p.team?`<div><dt>team</dt><dd>${esc(p.team)}</dd></div>`:""}${p.tools?`<div><dt>tools</dt><dd>${esc(p.tools)}</dd></div>`:""}
+            <div><dt>role</dt><dd>${esc(p.role)}</dd></div>${skillsOf(p).length?`<div><dt>skills</dt><dd class="sk-links">${skillsOf(p).map(k=>chip(k,"a",` href="#work/${k}"`)).join(" ")}</dd></div>`:""}`}${p.team?`<div><dt>team</dt><dd>${esc(p.team)}</dd></div>`:""}${p.tools?`<div><dt>tools</dt><dd>${esc(p.tools)}</dd></div>`:""}
           </dl>
           ${p.link?`<div class="cs-link"><a class="btn btn-verm" href="${esc(p.link.href)}" target="_blank" rel="noopener">${esc(p.link.label)}</a></div>`:""}
         </div>
@@ -2767,7 +2842,7 @@ function buildPicks(){
   const items=FEATURED.map(id=>PROJECTS.find(p=>p.id===id)).filter(Boolean);
   $("#picks").innerHTML=
     items.map((p,k)=>{ const im=(p.hero&&p.hero.src)?p.hero:(p.video&&p.video.thumb);   /* the photo is decorative here: the tile's text names the project */
-      return `<a class="pick" href="#${p.id}"><span class="ph">${im?`<img src="${im.src}" alt="" width="${im.w}" height="${im.h}"${im.pos?` style="object-position:${im.pos}"`:""} loading="lazy" decoding="async">`:""}<svg viewBox="-60 -64 120 120" aria-hidden="true"><image class="fshadow" x="-81" y="-82" width="168" height="168" data-shadow="${p.id}"/>${fruitInner(p)}</svg></span><span>${esc(PICK_LABEL[p.id]||p.title)}</span><span class="m">${esc(CATS[p.category].label)} · ${esc(yearLabel(p))}</span></a>`; }).join("");
+      return `<a class="pick" href="#${p.id}"><span class="ph">${im?`<img src="${im.src}" alt="" width="${im.w}" height="${im.h}"${im.pos?` style="object-position:${im.pos}"`:""} loading="lazy" decoding="async">`:""}<svg viewBox="-60 -64 120 120" aria-hidden="true"><image class="fshadow" x="-81" y="-82" width="168" height="168" data-shadow="${p.id}"/>${fruitInner(p)}</svg></span><span class="nm">${esc(PICK_LABEL[p.id]||p.title)} <span class="m">${esc(CATS[p.category].label)} · ${esc(yearLabel(p))}</span></span>${skillLine(p)}</a>`; }).join("");
   bakeShadows(items);   /* the same soft, baked silhouette shadow the tree's fruit use, under each tile's fruit */
 }
 /* ---------- staged reveal: the tree grows first, then the controls arrive ---------- */
@@ -3130,6 +3205,7 @@ function routeInner(h,p){
     const from=leaving ? caseFruitRect() : null;
     if(leaving) shutWindow(); $("#home").hidden=false; currentCase=null;
     const target=pageFor(h);
+    if(target==="work") setSkill(h.slice(5));   // #work/cmf opens the page with that skill picked
     if(target!=="tree" && introOn){ finishGrowth(); endIntro(true); revealControls(); }
     /* any close that isn't a link inside the window (X, Escape, outside click, browser back) returns you to where you were */
     if(leaving && !followLink){
@@ -3154,13 +3230,14 @@ function routeInner(h,p){
       if(leaving && from && !fresh && !reduceMotion){ if(switched) window.scrollTo({top:0, behavior:"instant"}); flyBack(leaving, from); return; }
     }
     window.scrollTo({top:0, behavior:"instant"});
+    if(page==="work" && skill) document.querySelector(".all-here").scrollIntoView({behavior:"instant", block:"start"});   // a skill link lands on the list it filters
   }
 }
 
 /* ---------- pages: the tree, every project, about me ---------- */
 let curPage=null;
 const PAGE_TITLES={tree:"bryan q. nguyen — design portfolio", work:"every project — bryan q. nguyen", about:"about me — bryan q. nguyen", art:"art — bryan q. nguyen"};
-const pageFor=h=> (h===""||h==="top"||h==="tree") ? "tree" : (h==="work"||h==="about"||h==="art") ? h : null;
+const pageFor=h=> h.startsWith("work/") ? "work" : (h===""||h==="top"||h==="tree") ? "tree" : (h==="work"||h==="about"||h==="art") ? h : null;
 function showPage(name, focus){
   const changed=name!==curPage; curPage=name;
   document.querySelectorAll("#home [data-page]").forEach(el=>{ el.hidden=el.dataset.page!==name; });
@@ -3212,7 +3289,7 @@ $("#mark").addEventListener("click", e=>{
   requestAnimationFrame(wait);
 });
 
-splitName(); buildSun(); buildPages(); buildKey(); buildGroups(); buildPicks(); buildSlice(); buildCrate(); route(); if(!layout && curPage==="tree") buildTree();
+splitName(); buildSun(); buildPages(); buildKey(); buildGroups(); buildPicks(); buildSkills(); buildSlice(); buildCrate(); route(); if(!layout && curPage==="tree") buildTree();
 let rt; window.addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(curPage==="tree" && Math.round($("#treeWrap").clientWidth)!==lastW) buildTree(); },150); });
 window.addEventListener("hashchange", route);
 </script>
