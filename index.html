@@ -202,9 +202,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 /* each tile leads with the project's main photo (square corners), with its fruit hanging off the bottom edge */
 #picks .pick .ph{position:relative; display:block; width:100%; aspect-ratio:4/3; margin-bottom:16px}
 #picks .pick .ph img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;   /* absolute, so a tall photo can't stretch the 4:3 box */ border:2px solid var(--outline); background:var(--cream)}
-#picks .pick .ph svg{position:absolute; left:50%; bottom:-20px; translate:-50% 0; width:44px; height:44px; transform-origin:50% 35%; transition:scale .3s cubic-bezier(.2,.8,.2,1)}
-#picks .pick:hover .ph svg, #picks .pick:focus-visible .ph svg{scale:1.22}   /* hovering a tile grows its fruit a little */
-@media (prefers-reduced-motion:reduce){ #picks .pick .ph svg{transition:none} }
+#picks .pick .ph svg{position:absolute; left:50%; bottom:-20px; translate:-50% 0; width:44px; height:44px}
 /* on phones the tiles become compact rows: fruit on the left, title and year beside it */
 @media (max-width:560px){
   #picks.picks{grid-template-columns:1fr; grid-auto-rows:auto; gap:10px; padding:0}
@@ -270,8 +268,8 @@ body.intro .fruit .ico svg{filter:none}
 .fruit:focus-visible{outline:none}
 .fruit:focus-visible .ico{outline:3px solid var(--focus); outline-offset:4px; border-radius:50%}
 .fruit .bitemark{transform-box:view-box; transform:scale(0); transition:transform .16s cubic-bezier(.3,1.6,.5,1)}   /* each bite grows from its own mouth (transform-origin is set per fruit) */
-.fruit.bite .bitemark{transform:scale(1)}
-.fruit .fshadow{transition:opacity .16s} .fruit.bite .fshadow{opacity:0}
+.fruit.bite .bitemark, .fruit.eaten .bitemark{transform:scale(1)}   /* eaten: a project you've opened keeps its bite until the page is refreshed */
+.fruit .fshadow{transition:opacity .16s} .fruit.bite .fshadow, .fruit.flyer.eaten .fshadow{opacity:0}
 .fruit .crumb{opacity:0}
 .fruit.bite .crumb{animation:crumb .45s ease-out forwards}
 @keyframes crumb{0%{opacity:1; translate:0 0} 100%{opacity:0; translate:var(--cx) var(--cy)}}
@@ -374,23 +372,32 @@ body.intro .fruit .ico svg{filter:none}
 .sk-btn[aria-pressed="true"]{background:var(--sk); color:#FFFBF2; transform:translate(1px,2px); box-shadow:none}
 .sk-btn:focus-visible{outline:3px solid var(--focus); outline-offset:3px}
 @media (max-width:560px){ .skills{gap:9px 8px} .skills .sk-lab{width:100%; margin-bottom:-3px} .sk-btn{padding:5px 12px 6px; font-size:.95rem} }
-/* featured: big square prints straight on the page, no card around them. The fruit hangs off the photo's corner; name, year and skills sit under it, lined up on the left */
+/* featured: six equal tiles, three and three, so no project looks more important than another (Bryan's call).
+   The fruit sits right on the bottom right corner. Pointing at a tile pushes it in, like every other button here, and the fruit hops. Pressing pushes it all the way down */
 #picks .pick .m{font-size:.86em; font-weight:600; color:var(--brown-soft); display:block; margin:2px 0 0; white-space:nowrap}
+#picks .pick .im{position:relative; display:block; width:100%; aspect-ratio:4/3; overflow:hidden}
+#picks .pick .nm{transition:color .2s}
+#picks .pick:is(:hover,:focus-visible) .nm{color:var(--green)}
+#picks .pick:hover .ph svg{animation:tile-hop .55s cubic-bezier(.3,.7,.3,1)}
+@keyframes tile-hop{ 0%{transform:none} 18%{transform:scale(1.1,.86)} 48%{transform:translateY(-13px) rotate(-11deg)} 74%{transform:translateY(0) rotate(5deg) scale(1.07,.93)} 100%{transform:none} }
 @media (min-width:561px){
-  #picks.picks{grid-auto-rows:auto; gap:30px clamp(18px,2.2vw,30px); margin-top:20px}
-  #picks .pick{align-items:stretch; gap:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none; text-align:left}
-  #picks .pick:hover{transform:none}
-  #picks .pick .ph{margin:0; box-shadow:var(--hard); transition:transform .12s, box-shadow .12s}
-  #picks .pick:hover .ph{transform:translate(2px,3px); box-shadow:var(--hard-sm)}
+  #picks.picks{grid-auto-rows:auto; gap:30px clamp(20px,2.4vw,32px); margin-top:20px; grid-template-columns:repeat(3,minmax(0,1fr))}
+  #picks .pick .ph{margin:0; aspect-ratio:auto; position:static}
   #picks .pick .ph img{border:0}
-  #picks .pick .ph svg{left:auto; right:12px; bottom:-13px; translate:none; width:50px; height:50px}
-  #picks .pick:focus-visible{outline-offset:7px}
-  #picks .pick .nm{margin-top:15px; font-size:1.06rem}
+  #picks .pick .ph svg{left:auto; translate:none; width:62px; height:62px; transform-origin:50% 80%}
+  #picks .pick .nm{font-size:1.06rem}
   #picks .pick .sk{margin-top:7px}
-  #picks.picks{grid-template-columns:repeat(3,minmax(0,1fr))}   /* six equal prints, three and three: no project looks more important than another (Bryan's call) */
+  /* a cream card like every other raised thing here: rounded outline, hard shadow, square photo inside */
+  #picks .pick{align-items:stretch; gap:0; padding:11px 11px 15px; border-radius:20px; text-align:left; box-shadow:4px 6px 0 rgba(62,42,12,.9); transition:transform .14s ease-out, box-shadow .14s ease-out}   /* a slightly deeper shadow than the small buttons, so there's room to push in */
+  #picks .pick:is(:hover,:focus-visible){transform:translate(3px,4px); box-shadow:1px 2px 0 rgba(62,42,12,.9)}
+  #picks .pick:active{transform:translate(4px,6px); box-shadow:none; transition-duration:.06s}
+  #picks .pick .nm, #picks .pick .sk{padding-left:3px}
+  #picks .pick .ph svg{right:-15px; bottom:-17px}
+  #picks .pick .nm{margin-top:13px}
 }
-@media (min-width:561px) and (max-width:800px){ #picks.picks{grid-template-columns:repeat(2,minmax(0,1fr))} }
-@media (max-width:560px){ #picks .pick .sk{grid-column:2; align-self:start; margin-top:4px} #picks .pick .chip{font-size:.74rem; padding:1px 7px 2px} }
+@media (min-width:561px) and (max-width:1100px){ #picks .pick .ph svg{width:48px; height:48px; right:-17px; bottom:-17px} #picks .pick .sk{gap:4px; padding-right:24px} #picks .pick .chip{font-size:.72rem; padding:1px 6px 2px} }   /* smaller tiles: the fruit stays clear of the skills */
+@media (min-width:561px) and (max-width:940px){ #picks.picks{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:560px){ #picks .pick .ph{aspect-ratio:auto} #picks .pick .ph svg{width:30px; height:30px; right:-13px; bottom:-13px} #picks .pick .sk{grid-column:2; align-self:start; margin-top:4px} #picks .pick .chip{font-size:.74rem; padding:1px 7px 2px} }
 .group a{transition:opacity .25s}
 .group a.off{opacity:.3}
 .group a.off .t svg, .group li.feat a.off .t svg{filter:saturate(0)}
@@ -398,7 +405,7 @@ body.intro .fruit .ico svg{filter:none}
 .facts .sk-links{display:flex; flex-wrap:wrap; gap:6px; margin-top:5px}
 .facts .sk-links .chip{padding:3px 11px 4px; font-size:.95rem; font-weight:700}
 .facts .sk-links .chip:hover, .facts .sk-links .chip:focus-visible{background:var(--sk); color:#FFFBF2}
-@media (prefers-reduced-motion:reduce){ .sk-btn, .chip, .group a, #picks .pick .ph{transition:none !important} }
+@media (prefers-reduced-motion:reduce){ .sk-btn, .chip, .group a, #picks .pick, #picks .pick .nm{transition:none !important} #picks .pick .ph svg{animation:none !important} }
 
 /* about */
 .about-a{display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:30px clamp(30px,4vw,56px); align-items:center; padding-top:20px}
@@ -2106,13 +2113,13 @@ function buildTree(){
     const c=CATS[p.category], half=small?70:95, shift=Math.max(half-fx,0)-Math.max(fx+half-W,0);
     const feat=FEATURED.includes(p.id), k=1, size=r*3.05*k;
     const sp=p.fruit||SPECIES[p.id], inner=fruitInner(p), b0=BITE0, pivot=({cstand:[0,-34]})[sp]||STEM[sp]||null;   /* every fruit swings from the top of its stem; avant garden from the top of its hub */
-    return `<a class="fruit${feat?" feat":""}" href="#${p.id}" data-id="${p.id}" data-cat="${p.category}" data-also="${(p.also||[]).join(" ")}" data-i="${idx}" style="left:${fx}px; top:${fy}px; --shift:${shift}px; --r:${r*k}px; --cat:${c.fill}"
+    return `<a class="fruit${feat?" feat":""}${eaten.has(p.id)?" eaten":""}" href="#${p.id}" data-id="${p.id}" data-cat="${p.category}" data-also="${(p.also||[]).join(" ")}" data-i="${idx}" style="left:${fx}px; top:${fy}px; --shift:${shift}px; --r:${r*k}px; --cat:${c.fill}"
         aria-label="${p.isArtFruit?"art: some of my art":`${esc(p.title)}, ${yearLabel(p)}, ${esc(secLabel(p))}${feat?", featured":""}`}">
       <span class="ico" style="width:${size}px; height:${size}px; margin-top:${(-4*size/120).toFixed(1)}px"><svg viewBox="-60 -64 120 120" aria-hidden="true">
         <g class="sway"${pivot?` style="transform-box:view-box; transform-origin:${pivot[0]}px ${pivot[1]}px"`:""}>
           <g class="bud"><polygon points="${ptsStr(circ(11,0,6,20))}" fill="#8BC34A" stroke="#5E9A2A" stroke-width="2.4"/>${leaf2(1,-4,-60,14,8)}</g>
           <g class="ripe-g">
-            ${feat?"":`<image class="fshadow" x="-81" y="-82" width="168" height="168" data-shadow="${p.id}" aria-hidden="true"/>`}
+            ${feat?"":`<image class="fshadow" x="-81" y="-82" width="168" height="168" data-shadow="${p.id}${eaten.has(p.id)?"~bit":""}" aria-hidden="true"/>`}
             <mask id="bite-${p.id}" maskUnits="userSpaceOnUse" x="-90" y="-95" width="180" height="190"><rect x="-90" y="-95" width="180" height="190" fill="#fff"/><g class="bitemark" style="${biteOrigin(b0)}">${biteShape(b0,"#000")}</g></mask>
             <g mask="url(#bite-${p.id})">${inner}</g>
             <g class="crumbs">${biteCrumbs(b0,c.fill)}</g>
@@ -2182,21 +2189,32 @@ function preloadTags(){
   document.readyState==="complete" ? later() : addEventListener("load", later, {once:true});
 }
 
+/* ---------- visited fruit: every project opened since the page loaded keeps its bite on the tree. It lives only in memory, so a refresh gives you a whole tree again ---------- */
+const eaten=new Set();
+function markEaten(id){
+  eaten.add(id); const a=document.querySelector(`#fruits .fruit[data-id="${id}"]`); if(!a) return;
+  a.classList.add("eaten"); addBiteEdge(a); biteShadow(a);
+}
+function biteShadow(a){   // its soft shadow gets the same bite taken out of it
+  const id=a.dataset.id, im=a.querySelector(".fshadow"), b=biteFit[id], p=treeItems.find(x=>x.id===id); if(!im || !b || !p) return;
+  im.setAttribute("data-shadow", id+"~bit"); bakeShadow(p, id+"~bit", bitten(p,b,"shadow"));
+}
+/* a fruit's drawing with its bite taken out (tag keeps the mask ids apart) */
+const bitten=(p,b,tag)=>`<mask id="bt-${tag}-${p.id}" maskUnits="userSpaceOnUse" x="-90" y="-95" width="180" height="190"><rect x="-90" y="-95" width="180" height="190" fill="#fff"/>${biteShape(b,"#000")}</mask><g mask="url(#bt-${tag}-${p.id})">${fruitInner(p)}${tag==="scale" ? `<mask id="bs-${p.id}" maskUnits="userSpaceOnUse" x="-90" y="-95" width="180" height="190" style="mask-type:alpha">${fruitInner(p)}</mask><g mask="url(#bs-${p.id})">${biteEdge(b, biteInk(p,b))}</g>` : ""}</g>`;
 /* ---------- soft fruit shadows, blurred once per fruit and cached ---------- */
 const SHADOW_TINT={physical:["#2B170B",.16], uiux:["#17210F",.16], science:["#1D1528",.16], art:["#2B1018",.16]};   /* nearly black, with just a hint of each section's color */
 const shadowCache={};
-function bakeShadows(list){
-  list.forEach(p=>{
-    const key=p.id, put=url=>{ if(url) document.querySelectorAll(`.fshadow[data-shadow="${key}"]`).forEach(im=>im.setAttribute("href",url)); };
+const bakeShadows=list=>list.forEach(p=>bakeShadow(p, p.id, fruitInner(p)));
+function bakeShadow(p, key, drawing){
+    const put=url=>{ if(url) document.querySelectorAll(`.fshadow[data-shadow="${key}"]`).forEach(im=>im.setAttribute("href",url)); };
     if(shadowCache[key]){ shadowCache[key].then(put); return; }
     const [tint,op]=SHADOW_TINT[p.category]||SHADOW_TINT.physical;
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-84 -88 168 168" width="336" height="336"><defs><filter id="s" x="-50%" y="-50%" width="200%" height="200%"><feFlood flood-color="${tint}" flood-opacity="${op}"/><feComposite in2="SourceAlpha" operator="in"/><feGaussianBlur stdDeviation="5.6"/></filter></defs><g filter="url(#s)">${fruitInner(p)}</g></svg>`;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-84 -88 168 168" width="336" height="336"><defs><filter id="s" x="-50%" y="-50%" width="200%" height="200%"><feFlood flood-color="${tint}" flood-opacity="${op}"/><feComposite in2="SourceAlpha" operator="in"/><feGaussianBlur stdDeviation="5.6"/></filter></defs><g filter="url(#s)">${drawing}</g></svg>`;
     shadowCache[key]=new Promise(res=>{ const img=new Image();
       img.onload=()=>{ try{ const c=document.createElement("canvas"); c.width=c.height=336; c.getContext("2d").drawImage(img,0,0); res(c.toDataURL("image/png")); }catch(e){ res(null); } };
       img.onerror=()=>res(null);
       img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); });
     shadowCache[key].then(put);
-  });
 }
 
 /* ---------- the bite: a wide mouth with three bulky, rounded scallops along its inner edge, placed on each
@@ -2218,10 +2236,11 @@ const biteCache={}, biteFit={};
 /* plain fruit get an outline along the bite in their own outline color, so the bite reads as drawn on purpose
    (featured fruit already have one: their gold outline follows the bitten shape). It's added on the first bite only. */
 const biteEdge=(b, ink)=>biteCircles(b).map(([x,y,r])=>`<polygon points="${ptsStr(circ(r,x,y,r>10?32:18))}" fill="none" stroke="${ink}" stroke-width="5.5" stroke-linejoin="round"/>`).join("");
+const biteInk=(p,b)=>hexMix(b.ink || CATS[p.category].deep, "#24140C", .16);
 function addBiteEdge(a){
   const b=biteFit[a.dataset.id]; if(!b || a.classList.contains("feat") || a.querySelector(".biteedge")) return;
   const p=treeItems.find(x=>x.id===a.dataset.id), g=a.querySelector(`g[mask="url(#bite-${a.dataset.id})"]`); if(!p || !g) return;
-  const ink=hexMix(b.ink || CATS[p.category].deep, "#24140C", .16), NS="http://www.w3.org/2000/svg";
+  const ink=biteInk(p,b), NS="http://www.w3.org/2000/svg";
   const wrap=document.createElementNS(NS,"g");
   wrap.innerHTML=`<mask id="sil-${p.id}" maskUnits="userSpaceOnUse" x="-90" y="-95" width="180" height="190" style="mask-type:alpha">${fruitInner(p)}</mask>`
     +`<g mask="url(#sil-${p.id})"><g class="bitemark biteedge" style="${biteOrigin(b)}">${biteEdge(b,ink)}</g></g>`;
@@ -2268,6 +2287,7 @@ function fitBites(list){
       const m=a.querySelector(".bitemark"), cr=a.querySelector(".crumbs"); a.querySelector(".biteedge")?.parentNode.parentNode.remove();
       m.setAttribute("style",biteOrigin(b)); m.innerHTML=biteShape(b,"#000");
       cr.innerHTML=biteCrumbs(b,c.fill);
+      if(eaten.has(p.id)){ addBiteEdge(a); biteShadow(a); }
     }); }); });
 }
 
@@ -2307,15 +2327,15 @@ $("#treeWrap").addEventListener("click", e=>{
     if(touchOnly) a.classList.add("peek");   // one tap opens; on phones the tag shows during the bite so you see what you picked
     if(reduceMotion){ a.classList.remove("peek"); location.hash=a.dataset.id; return; }
     if(a.dataset.id==="art"){ addBiteEdge(a); a.classList.add("bite"); setTimeout(()=>{ a.classList.remove("peek"); location.hash="art"; }, 360); return; }
-    addBiteEdge(a); a.classList.add("bite");
+    addBiteEdge(a); a.classList.add("bite"); const again=a.classList.contains("eaten");
     setTimeout(()=>{
       const ico=a.querySelector(".ico"), rect=ico.getBoundingClientRect();
-      const fly=document.createElement("div"); fly.className="fruit ripe budding flyer";
+      const fly=document.createElement("div"); fly.className="fruit ripe budding flyer eaten";
       fly.style.left=rect.left+"px"; fly.style.top=rect.top+"px"; fly.appendChild(cloneIco(ico));
       document.body.appendChild(fly); pendingFly={el:fly, rect};
       a.classList.remove("peek");
       location.hash=a.dataset.id;
-    }, 360);
+    }, again ? 160 : 360);   // already bitten: just a few crumbs, so it opens sooner
     return;
   }
   const fr=$("#fruits"), sv=$("#treeSvg");
@@ -2757,7 +2777,7 @@ function produceScale(p, c){
     ${poly(circ(6,cx,236,16),metalD)}
     <g class="scale-pan">
       ${chain(118,392)}${chain(322,392)}${chain(176,394)}${chain(264,394)}
-      <g class="cs-fruit" transform="translate(${FRUIT_AT[0]} ${FRUIT_AT[1]}) scale(${FRUIT_AT[2]})"><g class="cs-squash">${fruitInner(p)}</g></g>
+      <g class="cs-fruit" transform="translate(${FRUIT_AT[0]} ${FRUIT_AT[1]}) scale(${FRUIT_AT[2]})"><g class="cs-squash">${curPage==="tree" && routedOnce && biteFit[p.id] ? bitten(p,biteFit[p.id],"scale") : fruitInner(p)}</g></g>
       ${poly([[104,390],[336,390],[318,424],[290,436],[150,436],[122,424]],metal)}
       ${poly([[104,390],[336,390],[332,400],[108,400]],metalD)}
     </g>`;
@@ -2778,6 +2798,18 @@ function cloneIco(ico){
 
 /* ---------- fly the bitten fruit into the project page ---------- */
 let pendingFly=null;
+/* a featured tile's fruit jumps onto the scale too. Closing the window just puts it back in its corner, with no return flight (Bryan's call) */
+function tileFlyer(svg, rect){
+  const fly=document.createElement("div"), ico=document.createElement("span"); fly.className="fruit ripe budding flyer"; ico.className="ico";
+  ico.style.cssText=`width:${rect.width}px; height:${rect.width}px; margin:0`;
+  ico.appendChild(svg.cloneNode(true)); fly.style.left=rect.left+"px"; fly.style.top=rect.top+"px"; fly.appendChild(ico); document.body.appendChild(fly); return fly;
+}
+$("#picks").addEventListener("click", e=>{
+  const a=e.target.closest("a.pick"); if(!a || reduceMotion || e.metaKey || e.ctrlKey || e.shiftKey || e.button!==0) return;
+  const svg=a.querySelector(".ph svg"); svg.style.animation="none"; const rect=svg.getBoundingClientRect(); svg.style.animation="";
+  pendingFly={el:tileFlyer(svg,rect), rect}; svg.style.visibility="hidden";   // the link itself opens the window
+});
+const showTileFruit=()=>document.querySelectorAll("#picks .ph svg").forEach(x=>{ x.style.visibility=""; });
 function flyIn(){
   if(!pendingFly) return;
   const {el, rect}=pendingFly; pendingFly=null;
@@ -2792,8 +2824,8 @@ function flyIn(){
   }));
 }
 /* a toss from one spot to another: it rises and slows to the top of its arc, then falls and speeds up, so it lands with weight */
-function toss(el, x0, y0, s0, x1, y1, s1, spin, ms){
-  const apex=Math.min(y0,y1)-Math.max(56, Math.abs(x1-x0)*.12);
+function toss(el, x0, y0, s0, x1, y1, s1, spin, ms, hop){   // hop: how high it rises (small when it starts near the top of the screen)
+  const apex=Math.min(y0,y1)-(hop ?? Math.max(56, Math.abs(x1-x0)*.12));
   return el.animate([
     {transform:`translate(${x0}px, ${y0}px) scale(${s0}) rotate(0deg)`, easing:"cubic-bezier(.25,.6,.45,1)"},
     {transform:`translate(${x0+(x1-x0)*.5}px, ${apex}px) scale(${s0+(s1-s0)*.55}) rotate(${spin}deg)`, offset:.48, easing:"cubic-bezier(.55,0,.85,.55)"},
@@ -2842,7 +2874,7 @@ function buildPicks(){
   const items=FEATURED.map(id=>PROJECTS.find(p=>p.id===id)).filter(Boolean);
   $("#picks").innerHTML=
     items.map((p,k)=>{ const im=(p.hero&&p.hero.src)?p.hero:(p.video&&p.video.thumb);   /* the photo is decorative here: the tile's text names the project */
-      return `<a class="pick" href="#${p.id}"><span class="ph">${im?`<img src="${im.src}" alt="" width="${im.w}" height="${im.h}"${im.pos?` style="object-position:${im.pos}"`:""} loading="lazy" decoding="async">`:""}<svg viewBox="-60 -64 120 120" aria-hidden="true"><image class="fshadow" x="-81" y="-82" width="168" height="168" data-shadow="${p.id}"/>${fruitInner(p)}</svg></span><span class="nm">${esc(PICK_LABEL[p.id]||p.title)} <span class="m">${esc(CATS[p.category].label)} · ${esc(yearLabel(p))}</span></span>${skillLine(p)}</a>`; }).join("");
+      return `<a class="pick" href="#${p.id}"><span class="ph"><span class="im">${im?`<img src="${im.src}" alt="" width="${im.w}" height="${im.h}"${im.pos?` style="object-position:${im.pos}"`:""} loading="lazy" decoding="async">`:""}</span><svg viewBox="-60 -64 120 120" aria-hidden="true"><image class="fshadow" x="-81" y="-82" width="168" height="168" data-shadow="${p.id}"/>${fruitInner(p)}</svg></span><span class="nm">${esc(PICK_LABEL[p.id]||p.title)} <span class="m">${esc(CATS[p.category].label)} · ${esc(yearLabel(p))}</span></span>${skillLine(p)}</a>`; }).join("");
   bakeShadows(items);   /* the same soft, baked silhouette shadow the tree's fruit use, under each tile's fruit */
 }
 /* ---------- staged reveal: the tree grows first, then the controls arrive ---------- */
@@ -3199,12 +3231,12 @@ function routeInner(h,p){
   if(p){ finishGrowth(); if(introOn) endIntro(true); revealControls();
     if(!curPage) showPage("tree");   // opened straight from a link: the tree sits behind the window
     if($("#case").hidden){ caseOpener=document.activeElement; caseScrollY=scrollY; followLink=false; caseFromHome=routedOnce && !PROJECTS.some(x=>x.id===prevHash); caseFromWork=curPage==="work"; caseSeq=caseFromWork ? seqStart(p.id) : -1; }
-    renderCase(p); openWindow(); setupCarousels($("#case")); arrangeCase($("#case")); currentCase=p.id; if(pendingFly) flyIn(); else weigh(); }
+    renderCase(p); markEaten(isArt(p) ? "art" : p.id); openWindow(); setupCarousels($("#case")); arrangeCase($("#case")); currentCase=p.id; if(pendingFly) flyIn(); else weigh(); }
   else{
     const leaving=!$("#case").hidden ? currentCase : null;
-    const from=leaving ? caseFruitRect() : null;
-    if(leaving) shutWindow(); $("#home").hidden=false; currentCase=null;
-    const target=pageFor(h);
+    const from=leaving ? caseExit() : null;
+    if(leaving) shutWindow(); showTileFruit(); $("#home").hidden=false; currentCase=null;
+    const target=pageFor(h); if(target==="art") markEaten("art");
     if(target==="work") setSkill(h.slice(5));   // #work/cmf opens the page with that skill picked
     if(target!=="tree" && introOn){ finishGrowth(); endIntro(true); revealControls(); }
     /* any close that isn't a link inside the window (X, Escape, outside click, browser back) returns you to where you were */
@@ -3264,16 +3296,23 @@ function caseFruitRect(){
   const a=p0.matrixTransform(m), b=p1.matrixTransform(m);
   return {left:a.x, top:a.y, width:b.x-a.x};
 }
+/* where the fruit leaves the window from: the scale if you can see it. Once you've scrolled past it, the little fruit in the top bar,
+   which is always on screen, so it never has to shoot down from far above the page */
+function caseExit(){
+  const r=caseFruitRect(), body=$("#case .win-body").getBoundingClientRect(), bar=$("#case .win-fruit svg");
+  if(r && r.top+r.width*.35>body.top && r.top+r.width*.5<body.bottom) return r;
+  const b=bar && bar.getBoundingClientRect(); return b && b.width ? {left:b.left, top:b.top, width:b.width, hop:12} : null;
+}
 function flyBack(id, from){
   const el=document.querySelector(`.fruit[data-id="${id}"]`); if(!el) return;
   const ico=el.querySelector(".ico");
   if(ico.getBoundingClientRect().bottom<0 || ico.getBoundingClientRect().top>innerHeight) window.scrollTo({top:Math.max(0, ico.getBoundingClientRect().top+scrollY-innerHeight*.45), behavior:"instant"});
   const to=ico.getBoundingClientRect(), s=from.width/to.width;
-  const fly=document.createElement("div"); fly.className="fruit ripe budding flyer";
+  const fly=document.createElement("div"); fly.className="fruit ripe budding flyer"+(el.classList.contains("eaten")?" eaten":"");
   fly.style.left=to.left+"px"; fly.style.top=to.top+"px"; fly.appendChild(cloneIco(ico));
   document.body.appendChild(fly); ico.style.visibility="hidden";
   const dx=from.left-to.left, dy=from.top-to.top;
-  toss(fly, dx, dy, s, 0, 0, 1, 10, 720).onfinish=()=>{ ico.style.visibility=""; fly.remove();
+  toss(fly, dx, dy, s, 0, 0, 1, 10, 720, from.hop).onfinish=()=>{ ico.style.visibility=""; fly.remove();
     el.querySelector(".sway")?.animate([{transform:"rotate(0)"},{transform:"rotate(10deg)"},{transform:"rotate(-6deg)"},{transform:"rotate(0)"}],{duration:600, easing:"ease-out"}); };
 }
 
