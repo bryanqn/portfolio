@@ -2191,8 +2191,14 @@ function preloadTags(){
 
 /* ---------- visited fruit: every project opened since the page loaded keeps its bite on the tree. It lives only in memory, so a refresh gives you a whole tree again ---------- */
 const eaten=new Set();
-function markEaten(id){
-  eaten.add(id); const a=document.querySelector(`#fruits .fruit[data-id="${id}"]`); if(!a) return;
+let eatTimer=0;
+function markEaten(id){   // dressing the tree's fruit makes the browser re-measure the page, so it waits until the toss is over (the click's own bite shows meanwhile)
+  eaten.add(id); clearTimeout(eatTimer); eatTimer=setTimeout(dressEaten, 1300);
+}
+function dressEaten(){ clearTimeout(eatTimer); eatTimer=0; eaten.forEach(dressOne); }
+function dressOne(id){
+  const a=document.querySelector(`#fruits .fruit[data-id="${id}"]`); if(!a) return;
+  if(a.classList.contains("eaten") && (!biteFit[id] || a.querySelector('.fshadow[data-shadow$="~bit"]') || a.classList.contains("feat"))) return;   // already dressed
   a.classList.add("eaten"); addBiteEdge(a); biteShadow(a);
 }
 function biteShadow(a){   // its soft shadow gets the same bite taken out of it
@@ -2323,19 +2329,18 @@ $("#treeWrap").addEventListener("click", e=>{
   document.querySelectorAll(".fruit.peek").forEach(x=>{ if(x!==a) x.classList.remove("peek"); });
   if(a){
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0) return;
-    e.preventDefault();
+    e.preventDefault(); if(flyBusy() || document.querySelector("#fruits .fruit.bite")) return;   // one at a time: a double click doesn't toss two
     if(touchOnly) a.classList.add("peek");   // one tap opens; on phones the tag shows during the bite so you see what you picked
     if(reduceMotion){ a.classList.remove("peek"); location.hash=a.dataset.id; return; }
     if(a.dataset.id==="art"){ addBiteEdge(a); a.classList.add("bite"); setTimeout(()=>{ a.classList.remove("peek"); location.hash="art"; }, 360); return; }
     addBiteEdge(a); a.classList.add("bite"); const again=a.classList.contains("eaten");
     setTimeout(()=>{
-      const ico=a.querySelector(".ico"), rect=ico.getBoundingClientRect();
+      const ico=a.querySelector(".ico"), rect=ico.getBoundingClientRect(), id=a.dataset.id;
       const fly=document.createElement("div"); fly.className="fruit ripe budding flyer eaten";
       fly.style.left=rect.left+"px"; fly.style.top=rect.top+"px"; fly.appendChild(cloneIco(ico));
-      document.body.appendChild(fly); pendingFly={el:fly, rect};
-      a.classList.remove("peek");
-      location.hash=a.dataset.id;
-    }, again ? 160 : 360);   // already bitten: just a few crumbs, so it opens sooner
+      document.body.appendChild(fly);
+      liftOff(fly, rect, ()=>{ a.classList.remove("peek"); location.hash=id; });
+    }, again ? 90 : 230);   // already bitten: just a few crumbs, so it opens sooner
     return;
   }
   const fr=$("#fruits"), sv=$("#treeSvg");
@@ -2798,6 +2803,7 @@ function cloneIco(ico){
 
 /* ---------- fly the bitten fruit into the project page ---------- */
 let pendingFly=null;
+const flyBusy=()=>!!pendingFly || !$("#case").hidden;   // a fruit is taking off, or a project is already open
 /* a featured tile's fruit jumps onto the scale too. Closing the window just puts it back in its corner, with no return flight (Bryan's call) */
 function tileFlyer(svg, rect){
   const fly=document.createElement("div"), ico=document.createElement("span"); fly.className="fruit ripe budding flyer"; ico.className="ico";
@@ -2807,27 +2813,37 @@ function tileFlyer(svg, rect){
 $("#picks").addEventListener("click", e=>{
   const a=e.target.closest("a.pick"); if(!a || reduceMotion || e.metaKey || e.ctrlKey || e.shiftKey || e.button!==0) return;
   const svg=a.querySelector(".ph svg"); svg.style.animation="none"; const rect=svg.getBoundingClientRect(); svg.style.animation="";
-  pendingFly={el:tileFlyer(svg,rect), rect}; svg.style.visibility="hidden";   // the link itself opens the window
+  e.preventDefault(); if(flyBusy()) return; const fly=tileFlyer(svg,rect), to=a.getAttribute("href"); svg.style.visibility="hidden";
+  liftOff(fly, rect, ()=>{ location.hash=to; });
 });
 const showTileFruit=()=>document.querySelectorAll("#picks .ph svg").forEach(x=>{ x.style.visibility=""; });
+/* building a project page takes the browser a moment, and anything it draws itself freezes meanwhile. So the fruit takes off first, with an
+   animation the graphics card runs on its own, and the page is built two frames later while the fruit is already rising */
+function liftOff(el, rect, open){
+  const up=el.animate([{transform:"translate(0,0)"},{transform:`translate(0,${-LIFT}px) rotate(-5deg)`}],{duration:260, easing:"cubic-bezier(.2,.6,.5,1)", fill:"forwards"});
+  pendingFly={el, rect, up};
+  requestAnimationFrame(()=>requestAnimationFrame(open));
+}
+const LIFT=34;
 function flyIn(){
   if(!pendingFly) return;
-  const {el, rect}=pendingFly; pendingFly=null;
+  const {el, rect, up}=pendingFly; pendingFly=null;
   const g=$("#case .cs-fruit"); if(!g){ el.remove(); return; }
   g.classList.add("hide");
   const hero=$("#case .cs-hero");   /* the summary and facts fade down into place while the fruit flies */
   if(hero && !reduceMotion){ hero.classList.add("wipe"); setTimeout(()=>hero.classList.remove("wipe"), 1800); }
   requestAnimationFrame(()=>requestAnimationFrame(()=>{   /* wait for the window's first frame, then measure and fly */
     const to=caseFruitRect(); if(!to){ g.classList.remove("hide"); el.remove(); return; }
-    toss(el, 0, 0, 1, to.left-rect.left, to.top-rect.top, to.width/rect.width, -10, 720)
+    const m=new DOMMatrix(getComputedStyle(el).transform), y=m.f, tilt=Math.atan2(m.b,m.a)*180/Math.PI; up?.cancel();   // carry on from wherever the lift got to
+    toss(el, 0, y, 1, to.left-rect.left, to.top-rect.top, to.width/rect.width, -10, 680, undefined, tilt)
       .onfinish=()=>{ g.classList.remove("hide"); el.remove(); weigh(); };
   }));
 }
 /* a toss from one spot to another: it rises and slows to the top of its arc, then falls and speeds up, so it lands with weight */
-function toss(el, x0, y0, s0, x1, y1, s1, spin, ms, hop){   // hop: how high it rises (small when it starts near the top of the screen)
+function toss(el, x0, y0, s0, x1, y1, s1, spin, ms, hop, tilt=0){   // hop: how high it rises (small when it starts near the top of the screen)
   const apex=Math.min(y0,y1)-(hop ?? Math.max(56, Math.abs(x1-x0)*.12));
   return el.animate([
-    {transform:`translate(${x0}px, ${y0}px) scale(${s0}) rotate(0deg)`, easing:"cubic-bezier(.25,.6,.45,1)"},
+    {transform:`translate(${x0}px, ${y0}px) scale(${s0}) rotate(${tilt}deg)`, easing:"cubic-bezier(.25,.6,.45,1)"},
     {transform:`translate(${x0+(x1-x0)*.5}px, ${apex}px) scale(${s0+(s1-s0)*.55}) rotate(${spin}deg)`, offset:.48, easing:"cubic-bezier(.55,0,.85,.55)"},
     {transform:`translate(${x1}px, ${y1}px) scale(${s1}) rotate(0deg)`}
   ], {duration:ms});
@@ -3234,9 +3250,9 @@ function routeInner(h,p){
     renderCase(p); markEaten(isArt(p) ? "art" : p.id); openWindow(); setupCarousels($("#case")); arrangeCase($("#case")); currentCase=p.id; if(pendingFly) flyIn(); else weigh(); }
   else{
     const leaving=!$("#case").hidden ? currentCase : null;
-    const from=leaving ? caseExit() : null;
+    const from=leaving ? caseExit() : null; if(leaving && eatTimer) dressEaten();   // closed before the timer: dress it now
     if(leaving) shutWindow(); showTileFruit(); $("#home").hidden=false; currentCase=null;
-    const target=pageFor(h); if(target==="art") markEaten("art");
+    const target=pageFor(h); if(target==="art"){ markEaten("art"); dressEaten(); }
     if(target==="work") setSkill(h.slice(5));   // #work/cmf opens the page with that skill picked
     if(target!=="tree" && introOn){ finishGrowth(); endIntro(true); revealControls(); }
     /* any close that isn't a link inside the window (X, Escape, outside click, browser back) returns you to where you were */
