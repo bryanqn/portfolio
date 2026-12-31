@@ -796,9 +796,14 @@ figcaption{font-size:.9rem; font-weight:600; color:var(--brown-soft); margin-top
 
 /* ---- depth on the tree: the branches, leaves and fruit drift a few pixels against the cursor, fruit tilt slightly.
    the grass and year lines stay still. ---- */
-:root{--tx:0px; --ty:0px; --rx:0deg; --ry:0deg}
-body.pz .tree-svg .branches, body.pz .tree-svg .leaves, body.pz #fruits{transform:translate(var(--tx),var(--ty))}
-body.pz .fruit .ico svg{transform:perspective(520px) rotateX(var(--rx)) rotateY(var(--ry)); transform-origin:50% 12%}
+/* these are set only on the few pieces that move, and don't pass down to what's inside them. Setting them on the whole page
+   made the browser re-check every element on every frame, which made opening a project lag */
+@property --px{syntax:"<length>"; inherits:false; initial-value:0px}
+@property --py{syntax:"<length>"; inherits:false; initial-value:0px}
+@property --rx{syntax:"<angle>"; inherits:false; initial-value:0deg}
+@property --ry{syntax:"<angle>"; inherits:false; initial-value:0deg}
+body.pz .tree-svg .branches, body.pz .tree-svg .leaves, body.pz #fruits{transform:translate(var(--px,0px),var(--py,0px))}
+body.pz .fruit .ico svg{transform:perspective(520px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transform-origin:50% 12%}
 /* each fruit’s soft shadow is blurred once into an image (so scrolling never re-blurs it) and shows with or without the depth effect */
 body.pz.intro .fruit .ico svg{filter:none}
 /* the moving-tree switch: bottom right on the tree page, desktop only; it steps aside for the footer */
@@ -3366,16 +3371,22 @@ window.addEventListener("hashchange", route);
 <script>
 /* the depth effect: medium strength, desktop only (touch never gets it). A switch in the bottom right
    turns it on or off and remembers the choice; reduced motion starts it off. It rests when the cursor does,
-   and eases back to still while a project window is open or another page is showing */
+   and holds still from the moment a fruit is pressed until it's back on its branch, and while another page is showing */
 (()=>{
   if(!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
   let pref=null; try{ pref=localStorage.getItem("bqn-depth"); }catch(e){}
   let on=pref ? pref==="on" : !matchMedia("(prefers-reduced-motion: reduce)").matches;
   let chosen=pref==="on";   /* turned on by hand: the slow-computer check never overrides it */
-  const root=document.documentElement.style, caseEl=document.getElementById("case"), treeEl=document.getElementById("tree");
+  const caseEl=document.getElementById("case"), treeEl=document.getElementById("tree");
   let nx=0, ny=0, tx=0, ty=0, running=false, last=0, slow=0, seen=0, bad=0, footSeen=false;
   let loaded=document.readyState==="complete"; addEventListener("load",()=>{ loaded=true; },{once:true});
-  const active=()=>caseEl.hidden && treeEl.offsetParent!==null;
+  const active=()=>caseEl.hidden && !launching && !flight && treeEl.offsetParent!==null;
+  let layers=[], tilts=[];
+  function pieces(){   /* the parts that move, looked up again only when the tree is rebuilt (a new tree starts from rest) */
+    if(tilts[0]?.isConnected && layers[0]?.isConnected) return;
+    layers=[...document.querySelectorAll(".tree-svg .branches, .tree-svg .leaves, #fruits")]; tilts=[...document.querySelectorAll("#fruits .ico svg")]; tx=ty=0;
+  }
+  const put=(els,k,v)=>els.forEach(el=>v===null ? el.style.removeProperty(k) : el.style.setProperty(k,v));
 
   const btn=document.createElement("button");
   btn.type="button"; btn.className="depth-tog"; btn.setAttribute("role","switch");
@@ -3383,7 +3394,7 @@ window.addEventListener("hashchange", route);
   document.body.appendChild(btn);
   function set(v){
     on=v; btn.setAttribute("aria-checked",String(v)); document.body.classList.toggle("pz",v);
-    if(!v){ ["--tx","--ty","--rx","--ry"].forEach(k=>root.removeProperty(k)); tx=ty=0; running=false; }
+    if(!v){ ["--px","--py"].forEach(k=>put(layers,k,null)); ["--rx","--ry"].forEach(k=>put(tilts,k,null)); tx=ty=0; running=false; }
   }
   btn.addEventListener("click",()=>{ chosen=true; set(!on); try{ localStorage.setItem("bqn-depth",on?"on":"off"); }catch(e){} });
   const place=()=>{ btn.hidden=treeEl.offsetParent===null || !caseEl.hidden; const away=footSeen; btn.classList.toggle("away",away); btn.inert=away; };
@@ -3392,18 +3403,17 @@ window.addEventListener("hashchange", route);
   set(on); place();
 
   function tick(now){
-    if(!on){ running=false; return; }
+    if(!on || !active()){ running=false; last=0; return; }
     /* if this computer truly can't keep up (frames much slower than usual for two stretches in a row, after
        the page and intro have loaded), switch the effect off; the switch shows it, and can turn it back on */
-    if(!chosen && loaded && last && active() && !document.body.classList.contains("intro")){
+    if(!chosen && loaded && last && !document.body.classList.contains("intro")){
       const dt=now-last; if(dt<500){ seen++; if(dt>36) slow++; }
       if(seen>=45){ bad=slow>seen*.4 ? bad+1 : 0; seen=0; slow=0; if(bad>=2){ set(false); return; } } }
     last=now;
-    const gx=active()?nx:0, gy=active()?ny:0;
-    tx+=(gx-tx)*.08; ty+=(gy-ty)*.08;
-    root.setProperty("--tx",(-tx*8).toFixed(2)+"px"); root.setProperty("--ty",(-ty*6).toFixed(2)+"px");
-    root.setProperty("--ry",(tx*12).toFixed(2)+"deg"); root.setProperty("--rx",(-ty*8).toFixed(2)+"deg");
-    if(Math.abs(gx-tx)<.002 && Math.abs(gy-ty)<.002){ running=false; last=0; return; }   /* settled: stop until the cursor moves */
+    pieces(); tx+=(nx-tx)*.08; ty+=(ny-ty)*.08;
+    put(layers,"--px",(-tx*8).toFixed(2)+"px"); put(layers,"--py",(-ty*6).toFixed(2)+"px");
+    put(tilts,"--ry",(tx*12).toFixed(2)+"deg"); put(tilts,"--rx",(-ty*8).toFixed(2)+"deg");
+    if(Math.abs(nx-tx)<.002 && Math.abs(ny-ty)<.002){ running=false; last=0; return; }   /* settled: stop until the cursor moves */
     requestAnimationFrame(tick);
   }
   const wake=()=>{ if(on && !running){ running=true; requestAnimationFrame(tick); } };
