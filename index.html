@@ -119,7 +119,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .cs-next + .cs-end{margin-top:28px}
 .nx-s{text-transform:lowercase}
 /* opening from the tree: the title is there at once; the summary, each fact, the link and the main photo fade down into place, top to bottom */
-.cs-hero.wipe :is(.cs-sub, .facts > div, .cs-link), .cs-hero.wipe + .cs-body .cs-main > :first-child{animation:dropIn .55s cubic-bezier(.2,.7,.3,1) both}
+.cs-hero.wipe :is(.cs-sub, .facts > div, .cs-link), .cs-hero.wipe + .cs-body .cs-main > :first-child{animation:dropIn .45s cubic-bezier(.2,.7,.3,1) both}
 .cs-hero.wipe .cs-sub{animation-delay:.05s}
 .cs-hero.wipe .facts > div:nth-child(1){animation-delay:.16s}
 .cs-hero.wipe .facts > div:nth-child(2){animation-delay:.22s}
@@ -127,7 +127,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .cs-hero.wipe .facts > div:nth-child(4){animation-delay:.34s}
 .cs-hero.wipe .facts > div:nth-child(n+5){animation-delay:.4s}
 .cs-hero.wipe .cs-link{animation-delay:.44s}
-.cs-hero.wipe + .cs-body .cs-main > :first-child{animation-delay:.5s; animation-duration:.7s}
+.cs-hero.wipe + .cs-body .cs-main > :first-child{animation-delay:.4s; animation-duration:.55s}
 @keyframes dropIn{from{opacity:0; transform:translateY(-10px)} to{opacity:1; transform:none}}
 [data-page][hidden]{display:none !important}
 #about{padding-top:clamp(40px,6vw,80px)}
@@ -267,9 +267,9 @@ body.intro .fruit .ico svg{filter:none}
 @keyframes shake{15%{transform:rotate(14deg)}35%{transform:rotate(-11deg)}55%{transform:rotate(7deg)}75%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
 .fruit:focus-visible{outline:none}
 .fruit:focus-visible .ico{outline:3px solid var(--focus); outline-offset:4px; border-radius:50%}
-.fruit .bitemark{transform-box:view-box; transform:scale(0); transition:transform .16s cubic-bezier(.3,1.6,.5,1)}   /* each bite grows from its own mouth (transform-origin is set per fruit) */
+.fruit .bitemark{transform-box:view-box; transform:scale(0); transition:transform .12s cubic-bezier(.3,1.6,.5,1)}   /* each bite grows from its own mouth (transform-origin is set per fruit) */
 .fruit.bite .bitemark, .fruit.eaten .bitemark{transform:scale(1)}   /* eaten: a project you've opened keeps its bite until the page is refreshed */
-.fruit .fshadow{transition:opacity .16s} .fruit.bite .fshadow, .fruit.flyer.eaten .fshadow{opacity:0}
+.fruit .fshadow{transition:opacity .12s} .fruit.bite .fshadow, .fruit.flyer.eaten .fshadow{opacity:0}
 .fruit .crumb{opacity:0}
 .fruit.bite .crumb{animation:crumb .45s ease-out forwards}
 @keyframes crumb{0%{opacity:1; translate:0 0} 100%{opacity:0; translate:var(--cx) var(--cy)}}
@@ -302,7 +302,7 @@ body.intro .fruit .ico svg{filter:none}
 /* the grey goes on the drawing itself, replacing a featured fruit's gold outline, so two filters never stack
    (a filtered fruit inside a filtered link got drawn in the wrong place in some browsers) */
 .fruit .ico svg{transition:filter .25s}
-.fruit.feat.loose .ico svg{filter:drop-shadow(0 0 0 rgba(242,183,5,0)) drop-shadow(0 0 0 rgba(242,183,5,0)) drop-shadow(0 0 0 rgba(242,183,5,0)) drop-shadow(0 0 0 rgba(242,183,5,0)) drop-shadow(0 0 0 rgba(242,183,5,0)) drop-shadow(0 0 0 rgba(242,183,5,0)); transition-duration:.16s}   /* the gold outline shrinks away as a featured fruit is bitten, and grows back once it's home, so it never blinks off in midair */
+.fruit.feat.loose .ico svg{transition-duration:.16s; filter:drop-shadow(0 0 0 rgba(242,183,5,0)) drop-shadow(0 0 0 rgba(242,183,5,0)) drop-shadow(0 0 0 rgba(242,183,5,0)) drop-shadow(0 0 0 rgba(242,183,5,0)) drop-shadow(0 0 0 rgba(242,183,5,0)) drop-shadow(0 0 0 rgba(242,183,5,0)); transition-duration:.16s}   /* the gold outline shrinks away as a featured fruit is bitten, and grows back once it's home, so it never blinks off in midair */
 .fruit.dim .ico svg{filter:saturate(0)}
 .fruit.flyer{position:fixed; transform:none; z-index:100; pointer-events:none; transform-origin:50% 50%; will-change:transform}
 .fruit .tag .sk{margin-top:6px}
@@ -2336,7 +2336,7 @@ $("#treeWrap").addEventListener("click", e=>{
     if(reduceMotion){ a.classList.remove("peek"); location.hash=a.dataset.id; return; }
     if(a.dataset.id==="art"){ addBiteEdge(a); a.classList.add("bite"); setTimeout(()=>{ a.classList.remove("peek"); location.hash="art"; }, 360); return; }
     addBiteEdge(a); a.classList.add("bite","loose"); const ico=a.querySelector(".ico");
-    launch(a.dataset.id, ico, a.classList.contains("eaten") ? 70 : 180, ()=>a.classList.remove("peek","lit"));   // already bitten: just a few crumbs, so it opens sooner
+    launch(a.dataset.id, ico, a.classList.contains("eaten") ? 50 : 130, ()=>a.classList.remove("peek","lit"));   // already bitten: just a few crumbs, so it opens sooner
     return;
   }
   const fr=$("#fruits"), sv=$("#treeSvg");
@@ -2838,22 +2838,22 @@ function makeFlyer(el){
 $("#picks").addEventListener("click", e=>{   /* a featured tile's fruit jumps onto the scale too. Closing the window just puts it back in its corner, with no return flight (Bryan's call) */
   const a=e.target.closest("a.pick"); if(!a || reduceMotion || e.metaKey || e.ctrlKey || e.shiftKey || e.button!==0) return;
   e.preventDefault(); if(flyBusy()) return;
-  launch(a.getAttribute("href").slice(1), a.querySelector(".ph svg"), 90);
+  launch(a.getAttribute("href").slice(1), a.querySelector(".ph svg"), 60);
 });
 function flyIn(){
   const f=pendingFly, g=$("#case .cs-fruit"), to=g && caseFruitRect(); pendingFly=null; launching=false;
   if(!to){ f.el.remove(); g?.classList.remove("hide"); return; }
   const hero=$("#case .cs-hero");   /* the summary and facts fade down into place while the fruit flies */
   if(hero){ hero.classList.add("wipe"); setTimeout(()=>hero.classList.remove("wipe"), 1800); }
-  toss(f, f.at, midOf(to), -12, 700, undefined, ()=>{ g.classList.remove("hide"); weigh(); });
+  toss(f, f.at, midOf(to), -12, 560, ()=>{ g.classList.remove("hide"); weigh(); });
 }
 /* a real toss: steady sideways, while gravity slows the rise and speeds up the fall, so it never stalls partway and lands with weight.
    It's worked out as one list of positions up front, so the graphics card can run it on its own */
-function toss(f, a, b, spin, ms, hop, done){   // hop: how high it rises above the higher end
-  const top=Math.min(a.y,b.y)-(hop ?? Math.max(56, Math.abs(b.x-a.x)*.12)), up=a.y-top, down=b.y-top, u=Math.sqrt(up)/(Math.sqrt(up)+Math.sqrt(down));
-  const soft=.16, N=40, frames=[];
+function toss(f, a, b, spin, ms, done){
+  const top=Math.min(a.y,b.y)-Math.max(56, Math.abs(b.x-a.x)*.12), up=a.y-top, down=b.y-top, u=Math.sqrt(up)/(Math.sqrt(up)+Math.sqrt(down));
+  const soft=f.inAir ? 0 : .3, N=40, frames=[];
   for(let k=0;k<=N;k++){
-    const t=k/N, p=(t<soft ? t*t/(2*soft) : t-soft/2)/(1-soft/2);   // it leaves softly, over the first sixth
+    const t=k/N, p=(t<soft ? t*t/(2*soft) : t-soft/2)/(1-soft/2);   // it leaves softly, easing in over the first 30% (unless it comes in from off screen, already moving)
     const x=a.x+(b.x-a.x)*p, y=p<u ? top+up*(1-p/u)**2 : top+down*((p-u)/(1-u))**2, w=a.w+(b.w-a.w)*p;
     frames.push({transform:`translate(${(x-f.home.x).toFixed(2)}px, ${(y-f.home.y).toFixed(2)}px) scale(${(w/f.home.w).toFixed(4)}) rotate(${(spin*Math.sin(Math.PI*p)).toFixed(2)}deg)`});
   }
@@ -3331,19 +3331,19 @@ function caseFruitRect(){
   const a=p0.matrixTransform(m), b=p1.matrixTransform(m);
   return {left:a.x, top:a.y, width:b.x-a.x};
 }
-/* where the fruit leaves the window from: the scale if you can see it. Once you've scrolled past it, the little fruit in the top bar,
-   which is always on screen, so it never has to shoot down from far above the page */
+/* where the fruit leaves the window from: the scale if you can see it. Once you've scrolled past it, the fruit is tossed in from just off
+   the right edge of the screen, the side the scale is on, so it never has to shoot down from far above the page */
 function caseExit(){
-  const r=caseFruitRect(), body=$("#case .win-body").getBoundingClientRect(), bar=$("#case .win-fruit svg");
-  if(r && r.top+r.width*.35>body.top && r.top+r.width*.5<body.bottom) return r;
-  const b=bar && bar.getBoundingClientRect(); return b && b.width ? {left:b.left, top:b.top, width:b.width, hop:12} : null;
+  const r=caseFruitRect(), body=$("#case .win-body").getBoundingClientRect();
+  return !r || (r.top+r.width*.35>body.top && r.top+r.width*.5<body.bottom) ? r : {width:r.width, side:true};
 }
 function flyBack(id, from){
   const el=document.querySelector(`.fruit[data-id="${id}"]`); if(!el) return;
   const ico=el.querySelector(".ico");
   if(ico.getBoundingClientRect().bottom<0 || ico.getBoundingClientRect().top>innerHeight) window.scrollTo({top:Math.max(0, ico.getBoundingClientRect().top+scrollY-innerHeight*.45), behavior:"instant"});
   const f=makeFlyer(ico); ico.style.visibility="hidden"; goneFruit.add(ico); el.classList.add("loose");
-  toss(f, midOf(from), f.at, 12, 720, from.hop, ()=>{ ico.style.visibility=""; goneFruit.delete(ico); el.classList.remove("loose");
+  const start=from.side ? {x:innerWidth+from.width*.55, y:f.at.y+20, w:from.width} : midOf(from); f.inAir=from.side;
+  toss(f, start, f.at, 12, 580, ()=>{ ico.style.visibility=""; goneFruit.delete(ico); el.classList.remove("loose");
     el.querySelector(".sway")?.animate([{transform:"rotate(0)"},{transform:"rotate(10deg)"},{transform:"rotate(-6deg)"},{transform:"rotate(0)"}],{duration:600, easing:"ease-out"}); });
 }
 
